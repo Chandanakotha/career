@@ -25,13 +25,33 @@ def _env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
+def _default_database_url() -> str:
+    """SQLite fallback for DATABASE_URL when it is unset outside production.
+
+    ``app.database.session`` builds the engine at import time from this value,
+    and ``create_engine("")`` raises ``ArgumentError: Could not parse SQLAlchemy
+    URL``. That is exactly what broke CI: the Stage 1-15 verification scripts
+    import ``app.database.session`` (constructing the engine) *before* swapping
+    in their own in-memory SQLite engine, so with no ``.env`` present and
+    ``DATABASE_URL`` unset the import crashed before the swap could happen.
+
+    A local SQLite file is a safe default for development and CI. Production is
+    deliberately left empty so ``Settings.validate()`` still fails loudly on a
+    missing ``DATABASE_URL`` rather than silently serving traffic from SQLite.
+    """
+    env = os.getenv("ENVIRONMENT", "development").strip().lower()
+    if env == "production":
+        return ""
+    return "sqlite:///./dev.db"
+
+
 class Settings:
     # ----- Environment -----
     # "development" | "production". Drives the secret-key guard, SQL echo, CORS
     # defaults and whether OTP codes may be written to the console.
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development").strip().lower()
 
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "") or _default_database_url()
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
     SUPABASE_ANON_KEY: str = os.getenv("SUPABASE_ANON_KEY", "")
     SUPABASE_SERVICE_ROLE_KEY: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
