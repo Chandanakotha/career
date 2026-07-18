@@ -1,0 +1,75 @@
+# Render Blueprint for the Career SaaS backend.
+# https://render.com/docs/blueprint-spec
+#
+# Import this from the Render dashboard (New > Blueprint) pointed at this repo.
+# It provisions the FastAPI service only; the database lives on Supabase (set
+# DATABASE_URL below) and the frontend deploys separately on Vercel.
+#
+# Secrets marked `sync: false` are intentionally NOT stored in the repo — Render
+# prompts for them on first deploy and keeps them in its own encrypted store.
+
+services:
+  - type: web
+    name: career-api
+    runtime: python
+    rootDir: backend
+    plan: starter # direct Supabase connections are limited; see DB_POOL_SIZE note
+    buildCommand: pip install -r requirements.txt
+    # Migrations run once, before the new version receives traffic. On a fresh
+    # production database this is the clean path. If the database was ever created
+    # by create_all (dev), it is unstamped and this fails — see
+    # docs/deployment/README.md §3 before your first deploy.
+    preDeployCommand: alembic upgrade head
+    # --proxy-headers: the rate limiter keys on X-Forwarded-For; without it every
+    # caller collapses into the proxy's single bucket. Workers multiply the
+    # in-process rate-limit counters and the DB pool — keep the count modest and
+    # size DB_POOL_SIZE against the Supabase connection ceiling.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 2 --proxy-headers
+    healthCheckPath: /health/ready # 503 pulls the instance from rotation; never point this at /health
+    autoDeploy: true
+    envVars:
+      # --- Safe, non-secret defaults committed here ---
+      - key: ENVIRONMENT
+        value: production
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: LOG_JSON
+        value: "true" # one JSON object per line for the log aggregator
+      - key: SQL_ECHO
+        value: "false" # validate() rejects "true" in production
+      - key: STORAGE_BACKEND
+        value: supabase # persistent uploads; "local" loses files on every redeploy
+      - key: SUPABASE_STORAGE_BUCKET
+        value: resumes
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_MAX_OVERFLOW
+        value: "10"
+      - key: DB_POOL_RECYCLE
+        value: "1800"
+      # SECRET_KEY: generated once by Render (long, url-safe). Rotating it logs
+      # every user out, so keep an offline copy — see the deployment guide.
+      - key: SECRET_KEY
+        generateValue: true
+
+      # --- Secrets: set in the Render dashboard on first deploy ---
+      - key: DATABASE_URL # postgresql+psycopg://USER:PASSWORD@HOST:5432/postgres
+        sync: false
+      - key: CORS_ORIGINS # exact frontend origin, e.g. https://career.vercel.app (no trailing slash, no "*")
+        sync: false
+      - key: RESEND_API_KEY # without it, EMAIL_PROVIDER falls back to a silent mock and auth is dead
+        sync: false
+      - key: MAIL_FROM # a verified Resend sender, e.g. no-reply@yourdomain.com
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY # full-privilege key — server-side only, never shipped to the frontend
+        sync: false

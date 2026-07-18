@@ -1,0 +1,38 @@
+# ----- Python -----
+backend/venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# ----- Node -----
+frontend/node_modules/
+# Stray frontend deps were installed under backend/ by mistake; never commit them.
+backend/node_modules/
+backend/package.json
+backend/package-lock.json
+
+# ----- Build output -----
+frontend/dist/
+frontend/dist-ssr/
+
+# ----- Environment files (keep the .example templates) -----
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# ----- Uploads (local storage backend) -----
+uploads/
+
+# ----- Editors / OS -----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ----- Test + local artifacts -----
+*.db
+.pytest_cache/
+.coverage
+htmlcov/
+frontend/coverage/

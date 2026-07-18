@@ -1,0 +1,116 @@
+name: CI
+
+# Resolves Stage 17 blocker #2: nothing previously ran the tests, the linter, or
+# the migrations on push. The migrations job matters most — the test suites build
+# their schema with create_all against SQLite and never exercise Alembic, so a
+# broken migration used to reach production with nothing in its way.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel superseded runs on the same ref instead of piling them up.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Byte-compile the app
+        run: python -m compileall -q app
+      - name: Run all test suites
+        # tests/run_all.py runs the pytest suite plus every standalone Stage 1-15
+        # script (each in its own process, as they must be). Exits non-zero on any
+        # failure. Uses in-memory SQLite; no database service needed here.
+        env:
+          ENVIRONMENT: development
+        run: python tests/run_all.py
+
+  migrations:
+    name: Migrations (Postgres)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: career_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # env.py overrides alembic.ini's placeholder URL with settings.DATABASE_URL.
+      # The migrations target Postgres (revision c7d8e9f0a1b2 uses ALTER COLUMN ...
+      # DROP DEFAULT, invalid on SQLite), which is exactly why this runs on real PG.
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/career_ci
+      ENVIRONMENT: development
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Upgrade to head on a fresh database
+        run: alembic upgrade head
+      - name: Confirm the database reports head
+        run: alembic current | grep -q "(head)"
+      - name: Round-trip downgrade then re-upgrade
+        # The database is empty here, so the lossy re-add-NOT-NULL downgrades are
+        # safe to exercise. This catches a downgrade() that fails outright before
+        # anyone reaches for it on deploy day.
+        run: |
+          alembic downgrade base
+          alembic upgrade head
+
+  frontend:
+    name: Frontend build & tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Production build
+        # VITE_API_URL is inlined at build time; CI just proves the build succeeds.
+        # The real deployment sets it to the deployed API origin (see vercel.json).
+        env:
+          VITE_API_URL: https://api.example.com
+        run: npm run build

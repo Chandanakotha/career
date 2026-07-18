@@ -1,0 +1,201 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+/* =======================================
+   TAILWIND CSS V4 CUSTOM THEME SETTINGS
+   ======================================= */
+@theme {
+  --color-background: #0D1117;
+  --color-foreground: #F8FAFC;
+  
+  --color-card: #1C2128;
+  --color-card-foreground: #F8FAFC;
+  
+  --color-popover: #1C2128;
+  --color-popover-foreground: #F8FAFC;
+  
+  --color-primary: #8B5CF6;
+  --color-primary-foreground: #F8FAFC;
+  
+  --color-secondary: #161B22;
+  --color-secondary-foreground: #CBD5E1;
+  
+  --color-muted: #161B22;
+  --color-muted-foreground: #94A3B8;
+  
+  --color-accent: #8B5CF6;
+  --color-accent-foreground: #F8FAFC;
+  
+  --color-destructive: #EF4444;
+  --color-destructive-foreground: #F8FAFC;
+  
+  --color-border: #30363D;
+  --color-input: #30363D;
+  --color-ring: #8B5CF6;
+  
+  --radius-lg: 12px;
+  --radius-md: 10px;
+  --radius-sm: 8px;
+
+  --color-sidebar-bg: #161B22;
+  --color-sidebar-fg: #CBD5E1;
+  --color-sidebar-border: #30363D;
+  
+  --color-success: #22C55E;
+  --color-warning: #FACC15;
+  --color-error: #EF4444;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in: fadeIn 0.3s ease forwards;
+  --animate-fade-in-scale: fadeInScale 0.2s ease forwards;
+  --animate-slide-in-left: slideInLeft 0.3s ease forwards;
+  --animate-shimmer: shimmer 1.5s infinite;
+
+  @keyframes accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height); }
+  }
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height); }
+    to { height: 0; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-16px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+}
+
+/* =======================================
+   GLOBAL BASE STYLES
+   ======================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #0D1117;
+  color: #F8FAFC;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #0D1117;
+  color: #F8FAFC;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+/* =======================================
+   SCROLLBAR Styling (Custom & Responsive)
+   ======================================= */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #30363D;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #4B5563;
+}
+
+/* =======================================
+   SELECTION & FOCUS RINGS
+   ======================================= */
+::selection {
+  background: rgba(139, 92, 246, 0.25);
+  color: #F8FAFC;
+}
+
+:focus-visible {
+  outline: 2px solid #8B5CF6;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* =======================================
+   UTILITY & PREMIUM DESIGN SYSTEM CLASSES
+   ======================================= */
+.glass {
+  background: rgba(28, 33, 40, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #30363D;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #8B5CF6, #EC4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.card-hover-effect {
+  transition: transform 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
+}
+.card-hover-effect:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  border-color: rgba(139, 92, 246, 0.4);
+}
+
+.animate-shimmer-class {
+  background: linear-gradient(90deg, #1C2128 25%, #21262D 50%, #1C2128 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* =======================================
+   PRINT — ATS report (Stage 7)
+   When printing, hide app chrome and show only the report area so users can
+   "Print" or "Save as PDF" a clean document.
+   ======================================= */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .ats-print-area,
+  .ats-print-area * {
+    visibility: visible;
+  }
+  .ats-print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 0 12px;
+  }
+  .no-print {
+    display: none !important;
+  }
+  /* Print on a white background regardless of the dark theme. */
+  .ats-print-area,
+  .ats-print-area * {
+    color: #111827 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}

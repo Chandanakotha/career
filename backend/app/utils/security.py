@@ -1,0 +1,54 @@
+import bcrypt
+import jwt
+from datetime import datetime, timedelta, timezone
+from typing import Union, Any
+from app.core.config import settings
+
+def hash_password(password: str) -> str:
+    """
+    Hashes a plain-text password using bcrypt.
+    """
+    pwd_bytes = password.encode("utf-8")
+    salt = bcrypt.gensalt()
+    hashed = bcrypt.hashpw(pwd_bytes, salt)
+    return hashed.decode("utf-8")
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """
+    Verifies a plain-text password against a hashed password.
+    """
+    pwd_bytes = plain_password.encode("utf-8")
+    hashed_bytes = hashed_password.encode("utf-8")
+    try:
+        return bcrypt.checkpw(pwd_bytes, hashed_bytes)
+    except Exception:
+        return False
+
+def create_access_token(subject: Union[str, Any], expires_delta: timedelta = None) -> str:
+    """
+    Generates a JWT access token containing the subject.
+
+    The token carries issued-at claims so sessions can be revoked in bulk:
+    "logout from all devices" stamps ``User.sessions_valid_from``, and
+    ``get_current_user`` rejects any token issued before that instant.
+
+    ``iat`` is the standard claim, in whole seconds. ``iat_ms`` repeats it in
+    milliseconds, because second precision is too coarse to revoke against: a
+    token minted in the same second as a revocation is indistinguishable from one
+    minted just before it, which would leave a window where "log out everywhere"
+    silently doesn't.
+    """
+    now = datetime.now(timezone.utc)
+    if expires_delta:
+        expire = now + expires_delta
+    else:
+        expire = now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+
+    to_encode = {
+        "exp": expire,
+        "iat": now,
+        "iat_ms": int(now.timestamp() * 1000),
+        "sub": str(subject)
+    }
+    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+    return encoded_jwt
