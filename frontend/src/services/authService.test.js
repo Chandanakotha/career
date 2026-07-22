@@ -73,31 +73,54 @@ describe("authService", () => {
     });
   });
 
-  describe("verifyEmail", () => {
-    it("sends the email and code", async () => {
-      globalThis.fetch.mockResolvedValue(mockResponse({ access_token: "tok" }));
+  describe("recovery-code password reset", () => {
+    it("verifyRecoveryCode posts email + recovery_code", async () => {
+      globalThis.fetch.mockResolvedValue(mockResponse({ reset_token: "rt" }));
 
-      await authService.verifyEmail("a@b.com", "123456");
+      const result = await authService.verifyRecoveryCode("a@b.com", "AAAA-BBBB-CCCC-DDDD");
+
+      expect(result.reset_token).toBe("rt");
+      const [url, options] = globalThis.fetch.mock.calls[0];
+      expect(url).toContain("/api/auth/recovery/verify");
+      expect(JSON.parse(options.body)).toEqual({
+        email: "a@b.com",
+        recovery_code: "AAAA-BBBB-CCCC-DDDD",
+      });
+    });
+
+    it("resetPasswordWithRecovery posts reset_token + new_password", async () => {
+      globalThis.fetch.mockResolvedValue(mockResponse({ recovery_code: "NEW-CODE" }));
+
+      const result = await authService.resetPasswordWithRecovery("rt", "brand-new-1");
+
+      expect(result.recovery_code).toBe("NEW-CODE");
+      const [url, options] = globalThis.fetch.mock.calls[0];
+      expect(url).toContain("/api/auth/recovery/reset");
+      expect(JSON.parse(options.body)).toEqual({
+        reset_token: "rt",
+        new_password: "brand-new-1",
+      });
+    });
+
+    it("surfaces the generic error on a wrong recovery code", async () => {
+      globalThis.fetch.mockResolvedValue(
+        mockResponse({ detail: "Invalid email or recovery code." }, { ok: false, status: 400 }),
+      );
+      await expect(
+        authService.verifyRecoveryCode("a@b.com", "WRONG"),
+      ).rejects.toThrow(/invalid email or recovery code/i);
+    });
+
+    it("regenerateRecoveryCode sends the bearer token", async () => {
+      globalThis.fetch.mockResolvedValue(mockResponse({ recovery_code: "X" }));
+
+      await authService.regenerateRecoveryCode("my-jwt");
 
       const [url, options] = globalThis.fetch.mock.calls[0];
-      expect(url).toContain("/api/auth/verify-email");
-      expect(JSON.parse(options.body)).toEqual({ email: "a@b.com", code: "123456" });
-    });
-
-    it("propagates the 400 the backend now returns for a verified account", async () => {
-      // Backend behaviour changed in Stage 16: /verify-email no longer hands back
-      // a token for an already-verified address. The UI must show the error
-      // rather than treat a missing token as success.
-      globalThis.fetch.mockResolvedValue(
-        mockResponse(
-          { detail: "Email address is already verified. Please log in." },
-          { ok: false, status: 400 },
-        ),
-      );
-
-      await expect(authService.verifyEmail("a@b.com", "000000")).rejects.toThrow(
-        /already verified/i,
-      );
+      expect(url).toContain("/api/auth/recovery/regenerate");
+      expect(options.method).toBe("POST");
+      expect(options.headers.Authorization).toBe("Bearer my-jwt");
     });
   });
+
 });

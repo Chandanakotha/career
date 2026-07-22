@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import { Signup } from "./Signup";
+import { AuthProvider } from "../context/AuthContext";
 
 vi.mock("../services/authService", () => ({ default: { signup: vi.fn() } }));
 vi.mock("../components/ui/Toast", () => ({
@@ -12,7 +13,9 @@ vi.mock("../components/ui/Toast", () => ({
 const renderSignup = () =>
   render(
     <MemoryRouter>
-      <Signup />
+      <AuthProvider>
+        <Signup />
+      </AuthProvider>
     </MemoryRouter>,
   );
 

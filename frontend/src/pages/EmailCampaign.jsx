@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useEffect, useState } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { Users, Eraser, Loader2 } from "lucide-react"
 import PageHeader from "@/components/common/PageHeader"
 import ErrorState from "@/components/common/ErrorState"
@@ -15,11 +15,13 @@ import TemplateEditor from "@/components/email/TemplateEditor"
 import PreviewCard from "@/components/email/PreviewCard"
 import SchedulerCard from "@/components/email/SchedulerCard"
 import ProgressCard from "@/components/email/ProgressCard"
+import GmailConnectCard from "@/components/email/GmailConnectCard"
 import CampaignHistoryTable from "@/components/email/CampaignHistoryTable"
 import EmailLogsTable from "@/components/email/EmailLogsTable"
 
 export const EmailCampaign = () => {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { status, template, history, logs, loading, error, refresh } = useEmailCampaign()
 
   // Draft template (for live preview while editing).
@@ -27,6 +29,20 @@ export const EmailCampaign = () => {
   const [retryOpen, setRetryOpen] = useState(false)
   const [clearOpen, setClearOpen] = useState(false)
   const [working, setWorking] = useState(false)
+
+  // Handle the return from Google's OAuth consent (?gmail=connected|error).
+  useEffect(() => {
+    const result = searchParams.get("gmail")
+    if (!result) return
+    if (result === "connected") toast.success("Gmail connected!")
+    else toast.error("Could not connect Gmail. Please try again.")
+    searchParams.delete("gmail")
+    searchParams.delete("reason")
+    setSearchParams(searchParams, { replace: true })
+    refresh()
+    // Run once on the OAuth redirect only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const templateExists = status?.template_exists
   const templateData = template
@@ -86,7 +102,14 @@ export const EmailCampaign = () => {
         <CampaignSkeleton />
       ) : (
         <>
-          <ProgressCard progress={status?.progress} templateExists={templateExists} onChanged={refresh} />
+          <GmailConnectCard gmail={status?.gmail} onChanged={refresh} />
+
+          <ProgressCard
+            progress={status?.progress}
+            templateExists={templateExists}
+            gmailConnected={status?.gmail?.connected}
+            onChanged={refresh}
+          />
 
           <div className="grid gap-6 lg:grid-cols-2">
             <TemplateEditor

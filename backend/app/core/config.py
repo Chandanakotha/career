@@ -121,15 +121,9 @@ class Settings:
         if self.SQL_ECHO:
             problems.append("SQL_ECHO must be off in production.")
 
-        if self.EMAIL_PROVIDER == "dev" or not self.RESEND_API_KEY.strip():
-            # The dev provider reports every send as successful without sending
-            # anything. In production that silently breaks signup verification and
-            # password reset: the user is told to check an inbox that will never
-            # receive a code, and nothing anywhere records a failure.
-            problems.append(
-                "Email provider is not configured (RESEND_API_KEY is unset), so no "
-                "verification or password-reset code would ever be delivered."
-            )
+        # No email provider is required: signup is instant (no email verification),
+        # password reset uses recovery codes, and cold email is sent from the
+        # user's own connected Gmail. The app depends on no mail service.
 
         if problems:
             raise RuntimeError(
@@ -152,8 +146,12 @@ class Settings:
     # Maximum allowed upload size in bytes (10 MB).
     MAX_FILE_SIZE: int = int(os.getenv("MAX_FILE_SIZE", str(10 * 1024 * 1024)))
 
-    # ----- Cold email (Stage 12) -----
-    # Provider: "resend" when an API key is configured, otherwise "dev" (mock).
+    # ----- Cold email provider (Stage 12) -----
+    # The app no longer requires or ships a mail service: cold email is sent from
+    # the user's own connected Gmail, and no other feature sends email. These vars
+    # remain only to feed the dormant Resend branch of the cold-email provider
+    # abstraction and are optional — leaving them unset selects the dev mock, and
+    # the `resend` package is not installed.
     RESEND_API_KEY: str = os.getenv("RESEND_API_KEY", "")
     MAIL_FROM: str = os.getenv("MAIL_FROM", "onboarding@resend.dev")
     _placeholder_keys = {"", "your-resend-api-key-here", "your_resend_api_key_here"}
@@ -161,5 +159,26 @@ class Settings:
         "EMAIL_PROVIDER",
         "resend" if os.getenv("RESEND_API_KEY", "") not in _placeholder_keys else "dev",
     )
+
+    # ----- Google OAuth / Gmail sending (cold email) -----
+    # Cold emails are sent from each user's own connected Gmail account via the
+    # Gmail API, never from Resend. These come from a Google Cloud OAuth client.
+    GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "")
+    GOOGLE_CLIENT_SECRET: str = os.getenv("GOOGLE_CLIENT_SECRET", "")
+    # Backend callback URL; must exactly match an Authorized redirect URI on the
+    # Google Cloud OAuth client.
+    GOOGLE_OAUTH_REDIRECT_URI: str = os.getenv(
+        "GOOGLE_OAUTH_REDIRECT_URI", "http://localhost:8000/api/gmail/callback"
+    )
+    # Where the browser is sent after the OAuth callback finishes (the frontend
+    # cold-email/settings page). A ?gmail=connected|error flag is appended.
+    FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:5173")
+    # Optional dedicated key for encrypting stored OAuth tokens at rest. Falls back
+    # to SECRET_KEY. Rotating it invalidates stored tokens (users reconnect Gmail).
+    GMAIL_TOKEN_ENCRYPTION_KEY: str = os.getenv("GMAIL_TOKEN_ENCRYPTION_KEY", "")
+
+    @property
+    def google_oauth_configured(self) -> bool:
+        return bool(self.GOOGLE_CLIENT_ID and self.GOOGLE_CLIENT_SECRET)
 
 settings = Settings()

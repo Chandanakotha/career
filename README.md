@@ -43,14 +43,17 @@ PDF/DOCX parsing via PyMuPDF and python-docx. Email via Resend.
 
 ## Features
 
-- Authentication — signup, email verification by OTP, login, password reset,
-  bulk session revocation
+- Authentication — instant signup (no email verification), login, bulk session
+  revocation. **The app sends no email and depends on no mail service.**
+- Password recovery — **email-free recovery codes**: a one-time code is issued at
+  signup and used to reset a forgotten password with no email required
 - Resume management — upload (PDF/DOCX), preview, download, rename, active resume
 - ATS compatibility checks and scoring, with PDF reports and history
 - Job description upload, parsing, analysis, and resume matching
 - Application tracker — status, notes, search, filters, sorting, pagination
 - Contact management — import/export (CSV/XLSX), deduplication, bulk actions
-- Cold email campaigns — templates, scheduling, daily limits, retries, logs
+- Cold email campaigns — **sent from the user's own Gmail** (Google OAuth + Gmail
+  API), templates, scheduling, daily limits, bulk-send count, retries, logs
 - Dashboard and analytics, with data export
 - Settings — profile, photo, preferences, notifications, data export, account
   deletion
@@ -81,10 +84,35 @@ At minimum `.env` needs `DATABASE_URL` and `SECRET_KEY`. Generate a key with:
 python -c 'import secrets; print(secrets.token_urlsafe(64))'
 ```
 
-Leave `ENVIRONMENT=development` locally. Without an email provider configured,
-OTP codes are printed to the backend console so you can complete signup and
-password-reset flows offline. Every variable is documented in
-[`backend/.env.example`](backend/.env.example).
+Leave `ENVIRONMENT=development` locally. **No email/mail service is required at
+all** — there is no `RESEND_API_KEY`, SMTP, or domain email to configure. Signup
+creates an active account immediately, and password reset uses recovery codes.
+Every variable is documented in [`backend/.env.example`](backend/.env.example).
+
+#### Password recovery (no email)
+
+Signup creates the account immediately (no email verification) and returns a
+one-time **recovery code**, shown once in the UI. To reset a forgotten password:
+go to **Forgot Password**, enter your email + recovery code, then set a new
+password. A fresh recovery code is issued after each reset. Signed in? Rotate the
+code any time via `POST /api/auth/recovery/regenerate`.
+
+#### Gmail cold email (Google Cloud setup)
+
+Cold emails are sent from each user's own Gmail account (never from Resend). This
+needs a Google Cloud OAuth client — leave the vars unset to hide the feature.
+
+1. Google Cloud Console → create/select a project → **enable the Gmail API**.
+2. **OAuth consent screen**: External; add the scope
+   `https://www.googleapis.com/auth/gmail.send` (plus `openid`, `email`); add your
+   Google account as a test user while unverified.
+3. **Credentials → Create OAuth client ID → Web application**. Add an Authorized
+   redirect URI equal to `GOOGLE_OAUTH_REDIRECT_URI`
+   (`http://localhost:8000/api/gmail/callback` locally).
+4. Put the client ID/secret in `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, set
+   `FRONTEND_URL`, and (optionally) `GMAIL_TOKEN_ENCRYPTION_KEY`.
+5. In the app: **Cold Email → Campaign → Connect Gmail**, then pick the "number of
+   emails to send" and Send. Stored OAuth tokens are encrypted at rest.
 
 ### Frontend
 

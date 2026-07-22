@@ -43,12 +43,7 @@ export const Login = () => {
       toast.success("Successfully logged in!");
       navigate("/dashboard");
     } catch (err) {
-      const msg = err.message || "";
-      if (msg.toLowerCase().includes("not verified")) {
-        navigate("/verify-email", { state: { email: data.email } });
-      } else {
-        setApiError(msg);
-      }
+      setApiError(err.message || "");
     }
   };
 

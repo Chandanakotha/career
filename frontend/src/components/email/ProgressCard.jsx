@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card"
 import { Button } from "@/components/ui/Button"
 import { toast } from "@/components/ui/Toast"
 import { emailService } from "@/services/emailService"
+import { BULK_SEND_OPTIONS } from "@/constants/api"
 
 function Stat({ label, value, accent }) {
   return (
@@ -16,8 +17,9 @@ function Stat({ label, value, accent }) {
   )
 }
 
-export const ProgressCard = ({ progress, templateExists, onChanged }) => {
+export const ProgressCard = ({ progress, templateExists, gmailConnected, onChanged }) => {
   const [busy, setBusy] = useState(null)
+  const [sendCount, setSendCount] = useState(BULK_SEND_OPTIONS[0].value)
   const p = progress || {}
   const paused = p.paused
 
@@ -33,6 +35,8 @@ export const ProgressCard = ({ progress, templateExists, onChanged }) => {
       setBusy(null)
     }
   }
+
+  const canSend = templateExists && gmailConnected && !busy && p.pending !== 0
 
   return (
     <Card>
@@ -65,11 +69,32 @@ export const ProgressCard = ({ progress, templateExists, onChanged }) => {
           {p.pending > 0 ? `~${p.estimated_days_to_complete} day(s) to finish at this rate.` : "All contacts processed."}
         </p>
 
+        {/* Number of emails to send (bulk-send count) */}
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="bulk-send-count" className="text-[11px] font-semibold text-muted-foreground/80">
+            Number of emails to send
+          </label>
+          <select
+            id="bulk-send-count"
+            value={sendCount ?? "all"}
+            onChange={(e) => setSendCount(e.target.value === "all" ? null : Number(e.target.value))}
+            disabled={!!busy}
+            className="h-8 rounded-md border border-border bg-card px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 cursor-pointer"
+          >
+            {BULK_SEND_OPTIONS.map((opt) => (
+              <option key={opt.label} value={opt.value ?? "all"}>{opt.label}</option>
+            ))}
+          </select>
+          <span className="text-[11px] text-muted-foreground/60">
+            (up to the daily limit of {p.daily_limit ?? 0})
+          </span>
+        </div>
+
         {/* Controls */}
         <div className="flex flex-wrap gap-2">
           {!paused ? (
             <>
-              <Button onClick={() => run("send", emailService.send, "Emails sent.")} disabled={!templateExists || busy || p.pending === 0} className="cursor-pointer">
+              <Button onClick={() => run("send", () => emailService.send(sendCount), "Emails sent.")} disabled={!canSend} className="cursor-pointer">
                 {busy === "send" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send Now
               </Button>
               <Button variant="outline" onClick={() => run("pause", emailService.pause, "Paused.")} disabled={busy} className="cursor-pointer">
@@ -86,6 +111,9 @@ export const ProgressCard = ({ progress, templateExists, onChanged }) => {
           </Button>
         </div>
         {!templateExists && <p className="text-[11px] text-warning">Create an email template before sending.</p>}
+        {templateExists && !gmailConnected && (
+          <p className="text-[11px] text-warning">Connect your Gmail account above before sending.</p>
+        )}
       </CardContent>
     </Card>
   )

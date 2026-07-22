@@ -34,37 +34,34 @@ class TestAuthRateLimits:
         assert response.status_code == 429
         assert response.headers["Retry-After"].isdigit()
 
-    def test_otp_brute_force_is_bounded(self, client, make_user):
-        """The attack this exists to stop.
+    def test_recovery_code_brute_force_is_bounded(self, client, make_user, db):
+        """Recovery-code guessing must be finite.
 
-        /forgot-password resets otp_attempts to 0, so the 5-guess cap could be
-        refreshed indefinitely by re-requesting a code — unbounded brute force
-        over a 10^6 space. The rate limiter is what makes that finite.
+        There is deliberately no per-user attempt lock (the code is ~80-bit, and a
+        lock would let an attacker grief a victim), so the per-IP rate limiter is
+        what bounds brute force over the code space.
         """
-        from datetime import datetime, timedelta, timezone
+        from app.utils.security import hash_recovery_code
 
-        make_user(
-            email="victim@example.com",
-            otp_code="123456",
-            otp_expiry=datetime.now(timezone.utc) + timedelta(minutes=10),
-        )
+        user = make_user(email="victim@example.com")
+        user.recovery_code_hash = hash_recovery_code("AAAA-BBBB-CCCC-DDDD")
+        db.commit()
 
         guesses = [
             client.post(
-                "/api/auth/reset-password",
+                "/api/auth/recovery/verify",
                 json={
                     "email": "victim@example.com",
-                    "otp_code": f"{n:06d}",
-                    "new_password": "attacker-chosen-password",
+                    "recovery_code": f"ZZZZ-ZZZZ-{n:04d}-ZZZZ",
                 },
             ).status_code
             for n in range(20)
         ]
 
-        assert 429 in guesses, "OTP guessing was not rate limited"
+        assert 429 in guesses, "recovery-code guessing was not rate limited"
 
     def test_limits_are_per_endpoint(self, client, make_user):
-        """Exhausting /login must not lock the user out of /forgot-password."""
+        """Exhausting /login must not lock the user out of the recovery flow."""
         make_user(email="user@example.com")
 
         for _ in range(15):
@@ -73,7 +70,10 @@ class TestAuthRateLimits:
                 json={"email": "user@example.com", "password": "wrong-password"},
             )
 
-        response = client.post("/api/auth/forgot-password", json={"email": "user@example.com"})
+        response = client.post(
+            "/api/auth/recovery/verify",
+            json={"email": "user@example.com", "recovery_code": "AAAA-BBBB-CCCC-DDDD"},
+        )
         assert response.status_code != 429
 
     def test_successful_login_still_works_under_the_limit(self, client, make_user):

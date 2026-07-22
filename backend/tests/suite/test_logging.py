@@ -13,7 +13,6 @@ from app.core.logging import (
     TextFormatter,
     request_id_var,
 )
-from app.services.email import EmailService
 
 
 def _record(**extra) -> logging.LogRecord:
@@ -85,49 +84,6 @@ class TestRedaction:
         record = _record(password="hunter2")
         RedactionFilter().filter(record)
         assert "hunter2" not in JsonFormatter().format(record)
-
-
-@pytest.mark.security
-class TestOtpIsNotLoggedInProduction:
-    """The OTP console echo previously ran unconditionally, before the provider
-    check, so every real password-reset code was written to stdout next to the
-    address it belonged to."""
-
-    def test_production_never_echoes_the_otp(self, monkeypatch, capsys):
-        from app.core.config import settings
-
-        monkeypatch.setattr(settings, "ENVIRONMENT", "production")
-        EmailService.send_otp_email("victim@example.com", "654321")
-        EmailService.send_password_reset_email("victim@example.com", "112233")
-
-        output = capsys.readouterr().out
-        assert "654321" not in output
-        assert "112233" not in output
-        assert "victim@example.com" not in output
-
-    def test_development_still_echoes_the_otp(self, monkeypatch, capsys):
-        """Local development must stay usable without an email provider."""
-        from app.core.config import settings
-
-        monkeypatch.setattr(settings, "ENVIRONMENT", "development")
-        EmailService.send_otp_email("dev@example.com", "654321")
-
-        assert "654321" in capsys.readouterr().out
-
-    def test_email_failure_is_reported_not_raised(self, monkeypatch, caplog):
-        """Delivery is best-effort: a provider outage must not take signup down."""
-        from app.core.config import settings
-
-        monkeypatch.setattr(settings, "ENVIRONMENT", "development")
-        monkeypatch.setattr(settings, "RESEND_API_KEY", "re_a_real_looking_key")
-        monkeypatch.setattr(
-            "app.services.email.resend.Emails.send",
-            lambda *a, **k: (_ for _ in ()).throw(RuntimeError("provider down")),
-        )
-
-        with caplog.at_level(logging.ERROR):
-            assert EmailService.send_otp_email("user@example.com", "111111") is False
-        assert "email dispatch failed" in caplog.text
 
 
 class TestRequestContext:

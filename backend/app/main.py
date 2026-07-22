@@ -15,6 +15,7 @@ from app.api.routes.jobs import router as jobs_router
 from app.api.routes.applications import router as applications_router
 from app.api.routes.contacts import router as contacts_router
 from app.api.routes.email import router as email_router
+from app.api.routes.gmail import router as gmail_router
 from app.api.routes.dashboard import router as dashboard_router
 from app.api.routes.analytics import router as analytics_router
 from app.api.routes.settings import router as settings_router
@@ -113,6 +114,9 @@ app.include_router(contacts_router, prefix="/api/contacts", tags=["contacts"])
 
 # Register the cold email campaign router (Stage 12)
 app.include_router(email_router, prefix="/api/email", tags=["email"])
+
+# Register the Gmail connection router (send cold email from the user's Gmail)
+app.include_router(gmail_router, prefix="/api/gmail", tags=["gmail"])
 
 # Register the dashboard aggregation router (Stage 13)
 app.include_router(dashboard_router, prefix="/api/dashboard", tags=["dashboard"])

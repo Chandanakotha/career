@@ -1,10 +1,10 @@
 """Stage 15 verification — Settings & User Preferences.
 
 Drives the /api/settings endpoints over a temporary SQLite DB: profile updates
-and photo upload, the password change, the OTP email-change flow, notification /
-resume / application / campaign preferences (including that they actually reach
-the modules that read them), data export, targeted deletes, account deletion,
-session revocation, and per-user isolation.
+and photo upload, the password change, the immediate (email-free) email change,
+notification / resume / application / campaign preferences (including that they
+actually reach the modules that read them), data export, targeted deletes,
+account deletion, session revocation, and per-user isolation.
 
     ./venv/bin/python tests/test_settings_stage15.py
 """
@@ -57,9 +57,6 @@ _failed = 0
 
 PASSWORD = "secret123"
 NEW_PASSWORD = "brandnew456"
-
-# Captures OTPs instead of sending mail, so the email-change flow is testable.
-_sent_otps: list[tuple[str, str]] = []
 
 
 def check(cond, label):
@@ -365,7 +362,7 @@ def main():
           "a token issued after revocation works")
     as_user(user_id)
 
-    print("\n[Account — email change via OTP]")
+    print("\n[Account — email change (immediate, no email)]")
     check(client.put("/api/settings/account", json={
         "new_email": "new15@example.com", "password": "wrongpass",
     }).status_code == 401, "email change needs the correct password")
@@ -378,30 +375,11 @@ def main():
     r = client.put("/api/settings/account", json={
         "new_email": "new15@example.com", "password": NEW_PASSWORD,
     })
-    check(r.status_code == 200, f"email change requested (got {r.status_code})")
-    check(client.get("/api/settings").json()["account"]["pending_email"] == "new15@example.com",
-          "pending email parked, live address untouched")
-    check(client.get("/api/settings").json()["account"]["email"] == "settings15@example.com",
-          "live email unchanged until verified")
-    check(client.post("/api/settings/account/verify", json={"code": "000000"}).status_code == 400,
-          "wrong OTP rejected")
-
-    db = _TestingSession()
-    try:
-        code = db.get(User, user_id).otp_code
-    finally:
-        db.close()
-    r = client.post("/api/settings/account/verify", json={"code": code})
-    check(r.status_code == 200, f"correct OTP accepted (got {r.status_code})")
-    check(r.json()["user"]["email"] == "new15@example.com", "email switched")
+    check(r.status_code == 200, f"email change applied (got {r.status_code})")
+    check(r.json()["user"]["email"] == "new15@example.com", "email switched immediately")
     check(r.json().get("access_token"), "new token issued (the JWT subject is the email)")
-    check(client.get("/api/settings").json()["account"]["pending_email"] is None, "pending cleared")
-    # Cancelling a pending change.
-    client.put("/api/settings/account", json={
-        "new_email": "another15@example.com", "password": NEW_PASSWORD,
-    })
-    check(client.delete("/api/settings/account/pending").json()["profile"]["pending_email"] is None,
-          "pending email change can be cancelled")
+    check(client.get("/api/settings").json()["account"]["email"] == "new15@example.com",
+          "settings reflect the new email")
 
     print("\n[About]")
     about = client.get("/api/settings").json()["about"]
@@ -422,7 +400,7 @@ def main():
         check(key in bundle, f"bundle has '{key}'")
     check(bundle["account"]["email"] == "new15@example.com", "bundle carries the account")
     check("hashed_password" not in bundle["account"], "password hash never exported")
-    check("otp_code" not in bundle["account"], "live OTP never exported")
+    check("recovery_code_hash" not in bundle["account"], "recovery-code hash never exported")
     check(len(bundle["resumes"]) == 2, f"resumes exported (got {len(bundle['resumes'])})")
     check(len(bundle["applications"]) == 1, "applications exported")
     check(len(bundle["jd_matches"]) >= 0, "jd_matches exported (scoped via resume join)")

@@ -83,6 +83,23 @@ export const EMAIL_ENDPOINTS = {
   logs: `${API_BASE}/email/logs`,
 }
 
+// Gmail connection (send cold email from the user's own Gmail).
+export const GMAIL_ENDPOINTS = {
+  connect: `${API_BASE}/gmail/connect`,
+  status: `${API_BASE}/gmail/status`,
+  disconnect: `${API_BASE}/gmail/disconnect`,
+}
+
+// "Number of emails to send" choices for the bulk-send selector. null = all
+// eligible contacts (up to the remaining daily limit).
+export const BULK_SEND_OPTIONS = [
+  { label: "10", value: 10 },
+  { label: "25", value: 25 },
+  { label: "50", value: 50 },
+  { label: "100", value: 100 },
+  { label: "All selected", value: null },
+]
+
 // Dashboard aggregation (Stage 13).
 export const DASHBOARD_ENDPOINTS = {
   overview: `${API_BASE}/dashboard`,
@@ -130,8 +147,6 @@ export const SETTINGS_ENDPOINTS = {
   profile: `${API_BASE}/settings/profile`,
   photo: `${API_BASE}/settings/profile/photo`,
   account: `${API_BASE}/settings/account`,
-  accountVerify: `${API_BASE}/settings/account/verify`,
-  accountPending: `${API_BASE}/settings/account/pending`,
   password: `${API_BASE}/settings/password`,
   logoutAll: `${API_BASE}/settings/logout-all`,
   preferences: `${API_BASE}/settings/preferences`,

@@ -1,27 +1,25 @@
 """Profile Service (Stage 15).
 
-Owns the user's identity: display fields, profile photo, and the email-change
-flow. Password and session concerns live in :mod:`security_service` — they change
-for different reasons and carry different auth requirements.
+Owns the user's identity: display fields, profile photo, and the email change.
+Password and session concerns live in :mod:`security_service` — they change for
+different reasons and carry different auth requirements.
 
-Email changes are deliberately two-step: the current password proves it's really
-the account owner, then an OTP sent *to the new address* proves they own that
-address. The requested address parks in ``User.pending_email`` until verified, so
-a request never touches the live address.
+This app sends no email, so an email change is a single password-authorized step:
+the current password proves ownership, and the address updates immediately. Because
+the JWT subject *is* the email, the change revokes existing sessions and the caller
+is handed a fresh token.
 """
 
 from __future__ import annotations
 
-import secrets
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Optional
 
 from sqlalchemy.orm import Session
 
 from app.models.user import User
 from app.services.contact_validation_service import EMAIL_RE
-from app.services.email import EmailService
 from app.services.resume_service import ResumeServiceError
 from app.services.storage import StorageBackend, StorageError, get_storage
 from app.utils.security import verify_password
@@ -33,9 +31,6 @@ _IMAGE_MIME = {
     "jpeg": "image/jpeg", "webp": "image/webp",
 }
 MAX_AVATAR_BYTES = 2 * 1024 * 1024  # 2 MB
-
-OTP_TTL_MINUTES = 10
-MAX_OTP_ATTEMPTS = 5
 
 # Editable free-text profile fields (full_name is handled separately: required).
 _URL_FIELDS = ("linkedin_url", "github_url", "portfolio_url")
@@ -75,7 +70,6 @@ class ProfileService:
             "has_photo": bool(user.avatar_key),
             "is_verified": user.is_verified,
             "created_at": user.created_at.isoformat() if user.created_at else None,
-            "pending_email": user.pending_email,
         }
 
     # ==================================================================
@@ -171,9 +165,15 @@ class ProfileService:
         return self.get(user)
 
     # ==================================================================
-    # Email change — password, then OTP to the new address.
+    # Email change — immediate, authorized by the current password.
     # ==================================================================
-    def request_email_change(self, user: User, new_email: str, password: str) -> dict:
+    def change_email(self, user: User, new_email: str, password: str) -> User:
+        """Change the sign-in email in one step, authorized by the password.
+
+        No email is sent to confirm the new address (this app has no mailer). The
+        JWT subject is the email, so the change revokes existing sessions; the
+        route mints a fresh token for the caller.
+        """
         if not verify_password(password or "", user.hashed_password):
             raise ResumeServiceError(401, "Your current password is incorrect.")
 
@@ -186,60 +186,10 @@ class ProfileService:
         if taken is not None:
             raise ResumeServiceError(409, "That email address is already in use.")
 
-        code = f"{secrets.randbelow(900000) + 100000:06d}"
-        user.pending_email = email
-        user.otp_code = code
-        user.otp_expiry = datetime.now(timezone.utc) + timedelta(minutes=OTP_TTL_MINUTES)
-        user.otp_attempts = 0
-        self.db.commit()
-
-        # Sent to the NEW address: that is what the code proves ownership of.
-        EmailService.send_otp_email(email, code)
-        return {
-            "pending_email": email,
-            "message": f"We sent a 6-digit code to {email}. Enter it to confirm the change.",
-        }
-
-    def verify_email_change(self, user: User, code: str) -> User:
-        if not user.pending_email:
-            raise ResumeServiceError(400, "There is no pending email change to confirm.")
-        if user.otp_attempts is not None and user.otp_attempts >= MAX_OTP_ATTEMPTS:
-            raise ResumeServiceError(429, "Too many incorrect attempts. Request a new code.")
-
-        expiry = user.otp_expiry
-        if expiry is not None and expiry.tzinfo is None:
-            expiry = expiry.replace(tzinfo=timezone.utc)
-        if expiry is None or expiry < datetime.now(timezone.utc):
-            raise ResumeServiceError(400, "That code has expired. Request a new one.")
-
-        if (code or "").strip() != (user.otp_code or ""):
-            user.otp_attempts = (user.otp_attempts or 0) + 1
-            self.db.commit()
-            raise ResumeServiceError(400, "That code is incorrect.")
-
-        # Re-check at the last moment: the address may have been taken while the
-        # code was in flight.
-        taken = self.db.query(User).filter(
-            User.email == user.pending_email, User.id != user.id
-        ).first()
-        if taken is not None:
-            raise ResumeServiceError(409, "That email address is already in use.")
-
-        user.email = user.pending_email
-        user.pending_email = None
-        user.otp_code = None
-        user.otp_expiry = None
-        user.otp_attempts = 0
-        user.is_verified = True
+        user.email = email
+        # Revoke sessions minted under the old identity: the JWT subject changed,
+        # so those tokens must stop resolving.
+        user.sessions_valid_from = datetime.now(timezone.utc)
         self.db.commit()
         self.db.refresh(user)
         return user
-
-    def cancel_email_change(self, user: User) -> dict:
-        user.pending_email = None
-        user.otp_code = None
-        user.otp_expiry = None
-        user.otp_attempts = 0
-        self.db.commit()
-        self.db.refresh(user)
-        return self.get(user)

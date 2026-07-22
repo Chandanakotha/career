@@ -9,3 +9,4 @@ from app.models.setting import Setting
 from app.models.ats_report import ATSReport
 from app.models.ats_score_report import ATSScoreReport
 from app.models.email_campaign import EmailCampaignConfig, Campaign, EmailLog
+from app.models.gmail_account import GmailAccount

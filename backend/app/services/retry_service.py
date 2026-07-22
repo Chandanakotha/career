@@ -29,6 +29,10 @@ class RetryService:
     def retry(self, user_id: int, mode: str = "all", ids: list[int] | None = None) -> dict:
         self.campaigns.templates.require_valid(user_id)
 
+        # Same Gmail-or-block rule as a normal send; resolved before we build a
+        # campaign row so a missing Gmail connection fails cleanly.
+        dispatch = self.campaigns.dispatch_for(user_id)
+
         if mode == "selected":
             if not ids:
                 raise ResumeServiceError(400, "No contacts selected to retry.")
@@ -41,5 +45,5 @@ class RetryService:
                     "message": "No failed contacts to retry."}
 
         campaign = self.campaigns.campaigns.create(user_id, "retry")
-        result = self.campaigns._run(user_id, campaign, contacts)
+        result = self.campaigns._run(user_id, campaign, contacts, dispatch=dispatch)
         return {"campaign_id": campaign.id, "retried": len(contacts), **result}

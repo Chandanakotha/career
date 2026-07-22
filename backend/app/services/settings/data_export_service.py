@@ -79,8 +79,9 @@ class DataExportService:
             "export_version": 1,
             "generated_at": datetime.utcnow().isoformat(),
             # Secrets never leave the database, not even in the owner's own export:
-            # the password hash and live OTP are credentials, not user data.
-            "account": _row(user, exclude=("hashed_password", "otp_code", "otp_expiry", "otp_attempts")),
+            # the password hash and the recovery-code hash are credentials, not
+            # user data.
+            "account": _row(user, exclude=("hashed_password", "recovery_code_hash")),
             "settings": rows(Setting),
             "resumes": rows(Resume),
             "ats_reports": rows(ATSReport),

@@ -10,6 +10,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "../co
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { toast } from "../components/ui/Toast";
+import { RecoveryCodeDisplay } from "../components/auth/RecoveryCodeDisplay";
+import { useAuth } from "../context/AuthContext";
 
 const signupSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters").max(100),
@@ -25,7 +27,9 @@ export const Signup = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [apiError, setApiError] = useState("");
+  const [authResult, setAuthResult] = useState(null);
   const navigate = useNavigate();
+  const { loginUser } = useAuth();
 
   const {
     register,
@@ -36,13 +40,38 @@ export const Signup = () => {
   const onSubmit = async (data) => {
     setApiError("");
     try {
-      await authService.signup(data.fullName, data.email, data.password);
-      toast.success("Verification code sent to email!");
-      navigate("/verify-email", { state: { email: data.email } });
+      // The account is created and active immediately (no email verification).
+      // The response carries a session token and the one-time recovery code.
+      const result = await authService.signup(data.fullName, data.email, data.password);
+      toast.success("Account created — save your recovery code!");
+      setAuthResult(result);
     } catch (err) {
       setApiError(err.message || "Registration failed. Please try again.");
     }
   };
+
+  // One-time recovery code gate: shown right after signup. Continuing logs the
+  // user straight into the dashboard (the account is already active).
+  if (authResult) {
+    return (
+      <AuthLayout>
+        <Card>
+          <CardContent className="pt-6">
+            <RecoveryCodeDisplay
+              code={authResult.recovery_code}
+              title="Account created — save your recovery code"
+              description="Store this somewhere safe. It lets you reset your password without email if you ever forget it. You won't see it again."
+              continueLabel="Continue to dashboard"
+              onContinue={() => {
+                loginUser(authResult.access_token, authResult);
+                navigate("/dashboard");
+              }}
+            />
+          </CardContent>
+        </Card>
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout>

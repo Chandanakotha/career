@@ -45,6 +45,12 @@ class SchedulerUpdate(BaseModel):
     daily_limit: Optional[int] = None
 
 
+class SendRequest(BaseModel):
+    # "Number of emails to send" from the bulk-send screen. None / omitted means
+    # send up to the remaining daily limit; a value caps this run below that.
+    limit: Optional[int] = Field(None, ge=1, description="Max emails to send this run.")
+
+
 class SendResponse(BaseModel):
     campaign_id: Optional[int] = None
     queued: int = 0
@@ -79,11 +85,19 @@ class CampaignProgress(BaseModel):
     active_campaign: Optional[dict] = None
 
 
+class GmailStatus(BaseModel):
+    connected: bool = False
+    email: Optional[str] = None
+    connected_at: Optional[str] = None
+    configured: bool = False
+
+
 class StatusResponse(BaseModel):
     template_exists: bool
     progress: CampaignProgress
     scheduler: SchedulerConfig
     provider: str
+    gmail: GmailStatus = GmailStatus()
 
 
 class CampaignHistoryItem(BaseModel):

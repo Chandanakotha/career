@@ -24,9 +24,11 @@ from app.schemas.email import (
     CampaignHistoryResponse,
     ControlResponse,
     EmailLogsResponse,
+    GmailStatus,
     RetryRequest,
     SchedulerConfig,
     SchedulerUpdate,
+    SendRequest,
     SendResponse,
     StatusResponse,
     TemplatePreview,
@@ -37,6 +39,7 @@ from app.services.campaign_service import CampaignService
 from app.services.email_dispatch_service import EmailDispatchService
 from app.services.email_logging_service import EmailLoggingService
 from app.services.email_template_service import EmailTemplateService
+from app.services.gmail_oauth_service import GmailOAuthService
 from app.services.resume_service import ResumeServiceError
 from app.services.retry_service import RetryService
 from app.services.scheduler_service import SchedulerService
@@ -99,6 +102,7 @@ def get_status(
         progress=CampaignService(db).progress(current_user.id),
         scheduler=SchedulerService(db).get_config(current_user.id),
         provider=EmailDispatchService().provider_name,
+        gmail=GmailStatus(**GmailOAuthService(db).status(current_user.id)),
     )
 
 
@@ -127,12 +131,19 @@ def update_schedule(
 
 @router.post("/send", response_model=SendResponse)
 def send_now(
+    payload: SendRequest | None = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Send to eligible Not-Mailed contacts, capped by the remaining daily limit."""
+    """Send to eligible Not-Mailed contacts via the user's connected Gmail.
+
+    Capped by the remaining daily limit and, if provided, ``limit`` (the
+    "number of emails to send" chosen on the bulk-send screen). Blocks with a
+    400 if Gmail is not connected.
+    """
+    payload = payload or SendRequest()
     try:
-        result = CampaignService(db).send_now(current_user.id)
+        result = CampaignService(db).send_now(current_user.id, max_emails=payload.limit)
     except ResumeServiceError as exc:
         raise _handle(exc)
     return SendResponse(**result)

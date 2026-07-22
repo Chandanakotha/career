@@ -11,9 +11,7 @@ account.
   * ``POST   /settings/profile/photo``    -> upload a profile photo
   * ``GET    /settings/profile/photo``    -> serve it back
   * ``DELETE /settings/profile/photo``    -> remove it
-  * ``PUT    /settings/account``          -> request an email change (sends OTP)
-  * ``POST   /settings/account/verify``   -> confirm the OTP; returns a new token
-  * ``DELETE /settings/account/pending``  -> abandon a pending email change
+  * ``PUT    /settings/account``          -> change email (password-authorized); returns a new token
   * ``PUT    /settings/password``         -> change password; returns a new token
   * ``POST   /settings/logout-all``       -> revoke every session
   * ``PUT    /settings/preferences``      -> resume / application / campaign
@@ -43,7 +41,6 @@ from app.schemas.auth import TokenResponse
 from app.schemas.settings import (
     AccountDeleteRequest,
     EmailChangeRequest,
-    EmailChangeVerify,
     MessageResponse,
     NotificationsResponse,
     NotificationsUpdate,
@@ -182,35 +179,21 @@ def delete_photo(
 # ---------------------------------------------------------------------------
 # Account (email change)
 # ---------------------------------------------------------------------------
-@router.put("/account", response_model=MessageResponse)
-def request_email_change(
+@router.put("/account", response_model=TokenResponse)
+def change_email(
     payload: EmailChangeRequest,
     current_user: User = Depends(get_current_user),
     service: SettingsService = Depends(get_settings_service),
 ):
-    """Start an email change: verifies the password, sends an OTP to the new address."""
-    try:
-        result = service.profile.request_email_change(
-            current_user, payload.new_email, payload.password
-        )
-    except ResumeServiceError as exc:
-        raise _handle(exc)
-    return {"message": result["message"]}
-
-
-@router.post("/account/verify", response_model=TokenResponse)
-def verify_email_change(
-    payload: EmailChangeVerify,
-    current_user: User = Depends(get_current_user),
-    service: SettingsService = Depends(get_settings_service),
-):
-    """Confirm the OTP and switch the address.
+    """Change the sign-in email in one step: password-authorized, no email sent.
 
     A new token is issued because the JWT subject *is* the email address: the
     caller's existing token stops resolving the moment the address changes.
     """
     try:
-        user = service.profile.verify_email_change(current_user, payload.code)
+        user = service.profile.change_email(
+            current_user, payload.new_email, payload.password
+        )
     except ResumeServiceError as exc:
         raise _handle(exc)
     return {
@@ -218,14 +201,6 @@ def verify_email_change(
         "token_type": "bearer",
         "user": user,
     }
-
-
-@router.delete("/account/pending", response_model=ProfileResponse)
-def cancel_email_change(
-    current_user: User = Depends(get_current_user),
-    service: SettingsService = Depends(get_settings_service),
-):
-    return {"profile": service.profile.cancel_email_change(current_user)}
 
 
 # ---------------------------------------------------------------------------

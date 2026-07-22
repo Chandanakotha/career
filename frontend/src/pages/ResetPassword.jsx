@@ -1,15 +1,16 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Loader2, Sparkles, ShieldCheck, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, Loader2, Sparkles, ArrowLeft, KeyRound } from "lucide-react";
 import authService from "../services/authService";
 import { AuthLayout } from "../layouts/AuthLayout";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { toast } from "../components/ui/Toast";
+import { RecoveryCodeDisplay } from "../components/auth/RecoveryCodeDisplay";
 
 const schema = z.object({
   newPassword: z.string().min(6, "Password must be at least 6 characters"),
@@ -20,15 +21,14 @@ const schema = z.object({
 });
 
 export const ResetPassword = () => {
-  const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [apiError, setApiError] = useState("");
-  const [success, setSuccess] = useState(false);
-  const inputRefs = useRef([]);
+  const [newRecoveryCode, setNewRecoveryCode] = useState("");
   const location = useLocation();
   const navigate = useNavigate();
   const email = location.state?.email || "";
+  const resetToken = location.state?.resetToken || "";
 
   const {
     register,
@@ -36,65 +36,55 @@ export const ResetPassword = () => {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema) });
 
-  const handleDigitChange = (index, value) => {
-    if (!/^\d?$/.test(value)) return;
-    const newDigits = [...otpDigits];
-    newDigits[index] = value;
-    setOtpDigits(newDigits);
-    if (value && index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleKeyDown = (index, e) => {
-    if (e.key === "Backspace" && !otpDigits[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handlePaste = (e) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    const newDigits = [...otpDigits];
-    pasted.split("").forEach((char, i) => { newDigits[i] = char; });
-    setOtpDigits(newDigits);
-    inputRefs.current[Math.min(pasted.length, 5)]?.focus();
-  };
-
   const onSubmit = async (data) => {
-    const code = otpDigits.join("");
-    if (code.length < 6) {
-      setApiError("Please enter the complete 6-digit reset code.");
-      return;
-    }
     setApiError("");
     try {
-      await authService.resetPassword(email, code, data.newPassword);
+      const { recovery_code: rotatedCode } = await authService.resetPasswordWithRecovery(
+        resetToken,
+        data.newPassword,
+      );
       toast.success("Password successfully reset!");
-      setSuccess(true);
+      setNewRecoveryCode(rotatedCode);
     } catch (err) {
       setApiError(err.message || "Password reset failed. Please try again.");
     }
   };
 
-  if (success) {
+  // No token in state means the user landed here without verifying a recovery
+  // code first — send them back to start the flow.
+  if (!resetToken) {
     return (
       <AuthLayout>
         <Card className="text-center">
           <CardContent className="pt-6">
-            <div className="w-14 h-14 bg-success/15 border border-success/25 rounded-2xl flex items-center justify-center mx-auto mb-4 text-success">
-              <ShieldCheck size={28} />
+            <div className="w-14 h-14 bg-primary/10 border border-primary/20 rounded-2xl flex items-center justify-center mx-auto mb-4 text-primary">
+              <KeyRound size={26} />
             </div>
-            <h2 className="text-lg font-bold text-foreground mb-1 select-none">Password Reset!</h2>
+            <h2 className="text-lg font-bold text-foreground mb-1 select-none">Start with your recovery code</h2>
             <p className="text-xs text-muted-foreground/80 mb-6 max-w-xs mx-auto leading-relaxed">
-              Your password has been successfully updated. You can now sign in.
+              To reset your password, first verify your email and recovery code.
             </p>
-            <Button
-              onClick={() => navigate("/login")}
-              className="w-full font-semibold cursor-pointer animate-fade-in"
-            >
-              Sign in now
+            <Button onClick={() => navigate("/forgot-password")} className="w-full font-semibold cursor-pointer">
+              Go to recovery
             </Button>
+          </CardContent>
+        </Card>
+      </AuthLayout>
+    );
+  }
+
+  if (newRecoveryCode) {
+    return (
+      <AuthLayout>
+        <Card>
+          <CardContent className="pt-6">
+            <RecoveryCodeDisplay
+              code={newRecoveryCode}
+              title="Password reset — save your new code"
+              description="Your password is updated and all sessions were signed out. Here is your new recovery code — the old one no longer works. Save it before continuing."
+              continueLabel="Sign in now"
+              onContinue={() => navigate("/login")}
+            />
           </CardContent>
         </Card>
       </AuthLayout>
@@ -112,34 +102,13 @@ export const ResetPassword = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Reset Password</CardTitle>
+          <CardTitle className="text-lg">Set a New Password</CardTitle>
           <CardDescription>
-            Enter the code sent to <span className="text-primary font-semibold">{email || "your email"}</span> and choose a new password.
+            Recovery code verified for <span className="text-primary font-semibold">{email || "your account"}</span>. Choose a new password.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-            {/* OTP input */}
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground/80 mb-2">6-Digit Reset Code</label>
-              <div className="flex gap-2" onPaste={handlePaste}>
-                {otpDigits.map((digit, i) => (
-                  <input
-                    key={i}
-                    id={`reset-otp-digit-${i}`}
-                    ref={(el) => (inputRefs.current[i] = el)}
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={1}
-                    value={digit}
-                    onChange={(e) => handleDigitChange(i, e.target.value)}
-                    onKeyDown={(e) => handleKeyDown(i, e)}
-                    className="w-full h-11 text-center text-lg font-bold bg-card border border-border text-foreground rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary/50 transition-all duration-150"
-                  />
-                ))}
-              </div>
-            </div>
-
             {/* New password */}
             <div>
               <label htmlFor="reset-new-password" className="block text-xs font-semibold text-muted-foreground/80 mb-1.5">New Password</label>

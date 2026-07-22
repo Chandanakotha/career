@@ -84,17 +84,17 @@ class TestHealth:
 
         assert _check_email()["status"] == "up"
 
-    def test_dev_email_provider_is_degraded_in_production(self, monkeypatch):
-        """Mocked mail is the point locally; in production it means no user can
-        ever verify an address or reset a password, while every send reports
-        success. That must not read as healthy."""
+    def test_no_mailer_is_healthy_in_production(self, monkeypatch):
+        """The app sends no email (instant signup, recovery-code reset, Gmail cold
+        email), so the absence of a mail provider is the normal state and must read
+        as healthy — even in production."""
         from app.api.routes.health import _check_email
         from app.core.config import settings
 
         monkeypatch.setattr(settings, "ENVIRONMENT", "production")
         monkeypatch.setattr(settings, "EMAIL_PROVIDER", "dev")
 
-        assert _check_email()["status"] == "degraded"
+        assert _check_email()["status"] == "up"
 
     @pytest.mark.security
     def test_health_never_leaks_internals(self, client):

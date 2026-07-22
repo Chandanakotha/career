@@ -14,14 +14,13 @@ class User(Base):
     # Account status fields
     is_verified = Column(Boolean, default=False, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
-    
-    # OTP fields for email verification and forgot password flow.
-    # Stage 15 reuses these for the email-change flow, holding the requested
-    # address in `pending_email` until the OTP sent to it is verified.
-    otp_code = Column(String, nullable=True)
-    otp_expiry = Column(DateTime(timezone=True), nullable=True)
-    otp_attempts = Column(Integer, default=0, nullable=False)
-    pending_email = Column(String, nullable=True)
+
+    # Recovery code for the email-free password reset flow. Stored as a bcrypt
+    # hash of the normalized code (never the plaintext); the plaintext is shown to
+    # the user exactly once, at signup or when they regenerate it. A null hash
+    # means the account predates the feature and must regenerate a code (from a
+    # logged-in session) before it can recover a forgotten password.
+    recovery_code_hash = Column(String, nullable=True)
 
     # Profile fields (Stage 15). All optional except full_name above.
     job_title = Column(String, nullable=True)
@@ -47,3 +46,4 @@ class User(Base):
     email_contacts = relationship("EmailContact", back_populates="user", cascade="all, delete-orphan")
     email_templates = relationship("EmailTemplate", back_populates="user", cascade="all, delete-orphan")
     settings = relationship("Setting", back_populates="user", cascade="all, delete-orphan", uselist=False)
+    gmail_account = relationship("GmailAccount", back_populates="user", cascade="all, delete-orphan", uselist=False)

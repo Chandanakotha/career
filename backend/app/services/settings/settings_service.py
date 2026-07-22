@@ -60,7 +60,6 @@ class SettingsService:
     def _account(self, user: User) -> dict:
         return {
             "email": user.email,
-            "pending_email": user.pending_email,
             "is_verified": user.is_verified,
             "created_at": user.created_at.isoformat() if user.created_at else None,
         }

@@ -62,10 +62,9 @@ export const settingsService = {
   },
 
   // ---- Account (email change) ----
-  requestEmailChange: (newEmail, password) =>
+  // Immediate, password-authorized (no email sent). Returns a fresh { access_token, user }.
+  changeEmail: (newEmail, password) =>
     send(SETTINGS_ENDPOINTS.account, "PUT", { new_email: newEmail, password }),
-  verifyEmailChange: (code) => send(SETTINGS_ENDPOINTS.accountVerify, "POST", { code }),
-  cancelEmailChange: () => send(SETTINGS_ENDPOINTS.accountPending, "DELETE"),
 
   // ---- Security ----
   changePassword: (currentPassword, newPassword) =>

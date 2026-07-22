@@ -23,10 +23,13 @@ from app.repositories.campaign_repository import (
     CampaignRepository,
 )
 from app.repositories.contact_repository import ContactRepository
+from app.repositories.gmail_account_repository import GmailAccountRepository
 from app.services.email_dispatch_service import EmailDispatchService
 from app.services.email_logging_service import EmailLoggingService
 from app.services.email_queue_service import EmailQueueService
 from app.services.email_template_service import EmailTemplateService
+from app.services.gmail_oauth_service import GmailOAuthService
+from app.services.providers.email_provider import GmailEmailProvider, get_email_provider
 from app.services.resume_service import ResumeServiceError
 from app.utils.contact_status import DEFAULT_STATUS
 
@@ -50,14 +53,43 @@ class CampaignService:
         sent_today = self.logging.sent_today(user_id, self._now().date())
         return max(0, daily_limit - sent_today)
 
-    def send_now(self, user_id: int, trigger: str = "send_now") -> dict:
-        """Send to eligible Not-Mailed contacts, capped by the remaining daily limit."""
+    def dispatch_for(self, user_id: int) -> EmailDispatchService:
+        """Return the dispatch that sends as this user.
+
+        Cold email goes out through the user's own connected Gmail account, never
+        through Resend. If Gmail is not connected we allow only the dev mock (so
+        local development and the test suite still run) — any real provider is
+        refused with a "connect your Gmail" error, honouring the rule that Resend
+        is never used for cold email.
+        """
+        account = GmailAccountRepository(self.db).get_by_user(user_id)
+        if account is not None:
+            access_token = GmailOAuthService(self.db).get_valid_access_token(account)
+            return EmailDispatchService(provider=GmailEmailProvider(access_token, account.email_address))
+
+        fallback = get_email_provider()
+        if fallback.name == "dev":
+            return EmailDispatchService(provider=fallback)
+        raise ResumeServiceError(400, "Connect your Gmail account before sending cold emails.")
+
+    def send_now(self, user_id: int, trigger: str = "send_now", max_emails: int | None = None) -> dict:
+        """Send to eligible Not-Mailed contacts.
+
+        Capped by the remaining daily limit and, if given, ``max_emails`` (the
+        "number of emails to send" chosen on the bulk-send screen).
+        """
         self.templates.require_valid(user_id)
         config = self.config_repo.get_or_create(user_id)
         if config.paused:
             raise ResumeServiceError(409, "Sending is paused. Resume before sending.")
 
+        # Resolve the per-user Gmail dispatch first: this raises before a campaign
+        # row is created if Gmail is not connected, so no empty campaign is logged.
+        dispatch = self.dispatch_for(user_id)
+
         limit = self._remaining_today(user_id, config.daily_limit)
+        if max_emails is not None:
+            limit = min(limit, max(0, max_emails))
         contacts = self.queue.eligible(user_id, [DEFAULT_STATUS], limit)
         if not contacts:
             self.config_repo.commit()
@@ -65,13 +97,15 @@ class CampaignService:
                     "message": "No eligible contacts to send (all mailed or daily limit reached)."}
 
         campaign = self.campaigns.create(user_id, trigger)
-        result = self._run(user_id, campaign, contacts)
+        result = self._run(user_id, campaign, contacts, dispatch=dispatch)
         return {"campaign_id": campaign.id, "queued": len(contacts), **result}
 
-    def _run(self, user_id: int, campaign: Campaign, contacts: list) -> dict:
+    def _run(self, user_id: int, campaign: Campaign, contacts: list,
+             dispatch: EmailDispatchService | None = None) -> dict:
         """Process a batch: send, log, update status, finalize the campaign."""
         run_start = self._now()
         template = self.templates.require_valid(user_id)
+        dispatch = dispatch or self.dispatch
         sent = failed = attempted = 0
 
         for contact in contacts:
@@ -81,7 +115,7 @@ class CampaignService:
                 break
             subject, html = self.templates.render(template, contact)
             # Sender display name comes from the user's Stage 15 campaign settings.
-            result = self.dispatch.send(
+            result = dispatch.send(
                 contact.email, subject, html,
                 from_name=config.sender_name if config else None,
             )

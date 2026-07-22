@@ -41,7 +41,8 @@ export const emailService = {
     }).then(handleJson),
   preview: () => get(EMAIL_ENDPOINTS.preview),
   status: () => get(EMAIL_ENDPOINTS.status),
-  send: () => post(EMAIL_ENDPOINTS.send),
+  // limit = "number of emails to send" (null/undefined => up to daily limit).
+  send: (limit = null) => post(EMAIL_ENDPOINTS.send, limit != null ? { limit } : {}),
   updateSchedule: (config) => post(EMAIL_ENDPOINTS.schedule, config),
   pause: () => post(EMAIL_ENDPOINTS.pause),
   resume: () => post(EMAIL_ENDPOINTS.resume),

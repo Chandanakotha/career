@@ -20,26 +20,6 @@ export const authService = {
     return handleResponse(response);
   },
 
-  // Verifies the user's email via the OTP code
-  async verifyEmail(email, code) {
-    const response = await fetch(`${API_URL}/api/auth/verify-email`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code }),
-    });
-    return handleResponse(response);
-  },
-
-  // Resends email verification OTP
-  async resendOtp(email) {
-    const response = await fetch(`${API_URL}/api/auth/resend-otp`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    return handleResponse(response);
-  },
-
   // Logs in an existing user and returns token
   async login(email, password) {
     const response = await fetch(`${API_URL}/api/auth/login`, {
@@ -50,22 +30,32 @@ export const authService = {
     return handleResponse(response);
   },
 
-  // Requests a password reset OTP
-  async forgotPassword(email) {
-    const response = await fetch(`${API_URL}/api/auth/forgot-password`, {
+  // Verifies a recovery code and returns a short-lived reset token (no email sent)
+  async verifyRecoveryCode(email, recoveryCode) {
+    const response = await fetch(`${API_URL}/api/auth/recovery/verify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, recovery_code: recoveryCode }),
     });
     return handleResponse(response);
   },
 
-  // Resets user's password using the OTP code
-  async resetPassword(email, otpCode, newPassword) {
-    const response = await fetch(`${API_URL}/api/auth/reset-password`, {
+  // Sets a new password using the reset token from verifyRecoveryCode.
+  // Returns a freshly rotated recovery_code the user must save.
+  async resetPasswordWithRecovery(resetToken, newPassword) {
+    const response = await fetch(`${API_URL}/api/auth/recovery/reset`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, otp_code: otpCode, new_password: newPassword }),
+      body: JSON.stringify({ reset_token: resetToken, new_password: newPassword }),
+    });
+    return handleResponse(response);
+  },
+
+  // Regenerates the recovery code for the logged-in user (shown once)
+  async regenerateRecoveryCode(token) {
+    const response = await fetch(`${API_URL}/api/auth/recovery/regenerate`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
     });
     return handleResponse(response);
   },

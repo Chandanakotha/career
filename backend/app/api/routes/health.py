@@ -69,22 +69,11 @@ def _check_storage() -> dict:
 
 
 def _check_email() -> dict:
-    # Configuration check only. Sending a probe email on every poll would be
-    # expensive, rate-limited, and would mail somebody.
-    provider = settings.EMAIL_PROVIDER
-    if provider == "dev":
-        # Healthy locally, where mocking mail is the point. In production it means
-        # OTP delivery is silently a no-op, which breaks signup and password reset
-        # while every send still reports success — so report it rather than let it
-        # look fine. (Settings.validate() refuses this boot outright; this covers
-        # the case where the provider is unset after startup.)
-        return {
-            "status": "degraded" if settings.is_production else "up",
-            "provider": "dev",
-            "note": "mock sender; no mail is delivered",
-        }
-    configured = bool(settings.RESEND_API_KEY.strip())
-    return {"status": "up" if configured else "degraded", "provider": provider}
+    # The app depends on no mail service: signup is instant, password reset uses
+    # recovery codes, and cold email goes out through each user's own Gmail. This
+    # only reports the dormant cold-email provider setting; it is never "degraded"
+    # for the absence of a mailer, which is now the normal, supported state.
+    return {"status": "up", "provider": settings.EMAIL_PROVIDER, "note": "no mail service required"}
 
 
 @router.get("/health/live", tags=["health"])

@@ -114,9 +114,6 @@ def make_user(db):
         full_name: str = "Test User",
         is_verified: bool = True,
         is_active: bool = True,
-        otp_code: str | None = None,
-        otp_expiry=None,
-        otp_attempts: int = 0,
     ) -> User:
         user = User(
             full_name=full_name,
@@ -124,9 +121,6 @@ def make_user(db):
             hashed_password=hash_password(password),
             is_verified=is_verified,
             is_active=is_active,
-            otp_code=otp_code,
-            otp_expiry=otp_expiry,
-            otp_attempts=otp_attempts,
         )
         db.add(user)
         db.commit()

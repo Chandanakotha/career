@@ -101,6 +101,58 @@ class ResendEmailProvider(EmailProvider):
             return SendResult(False, error=f"Resend error: {exc}")
 
 
+class GmailEmailProvider(EmailProvider):
+    """Send one email via the Gmail API as the connected user.
+
+    Constructed per send-run with an already-valid access token and the user's
+    Gmail address (which is the From address). Uses httpx to POST a base64url MIME
+    message to ``users.me.messages.send``. Like every provider, ``send`` never
+    raises — failures come back as a ``SendResult``.
+    """
+
+    name = "gmail"
+    _SEND_ENDPOINT = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"
+
+    def __init__(self, access_token: str, sender_email: str) -> None:
+        self.access_token = access_token
+        self.sender_email = sender_email
+
+    def _build_from(self, from_name: str | None) -> str:
+        name = "".join(c for c in (from_name or "") if c not in '\r\n"<>').strip()
+        if not name:
+            return self.sender_email
+        return f"{name} <{self.sender_email}>"
+
+    def send(self, to: str, subject: str, html: str, from_name: str | None = None) -> SendResult:
+        if not _EMAIL_RE.match(to or ""):
+            return SendResult(False, error="Invalid recipient email address.")
+        try:
+            import base64
+            from email.mime.text import MIMEText
+
+            message = MIMEText(html, "html", "utf-8")
+            message["to"] = to
+            message["from"] = self._build_from(from_name)
+            message["subject"] = subject
+            raw = base64.urlsafe_b64encode(message.as_bytes()).decode("ascii")
+
+            import httpx
+
+            resp = httpx.post(
+                self._SEND_ENDPOINT,
+                headers={"Authorization": f"Bearer {self.access_token}"},
+                json={"raw": raw},
+                timeout=20.0,
+            )
+            if resp.status_code == 200:
+                message_id = (resp.json() or {}).get("id", "")
+                return SendResult(True, provider_response=f"gmail:{message_id}")
+            # 401 => token rejected; surface enough for the caller to log/retry.
+            return SendResult(False, error=f"Gmail API error {resp.status_code}: {resp.text[:200]}")
+        except Exception as exc:  # noqa: BLE001 - never propagate a provider error
+            return SendResult(False, error=f"Gmail send error: {exc}")
+
+
 _provider: EmailProvider | None = None
 
 

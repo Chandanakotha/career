@@ -1,5 +1,5 @@
 // Profile section: photo, name, job title and links. Email and the join date are
-// read-only here — the email lives in Account (it needs OTP verification).
+// read-only here — the email is changed in Account (a password-authorized step).
 import { useEffect, useState } from "react"
 import { User, Upload, Trash2, Loader2, Save } from "lucide-react"
 import SettingsCard from "@/components/settings/SettingsCard"

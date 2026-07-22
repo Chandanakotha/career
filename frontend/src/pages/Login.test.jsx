@@ -96,22 +96,6 @@ describe("Login form", () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it("routes an unverified user to the verification page", async () => {
-    const user = userEvent.setup();
-    authService.login.mockRejectedValue(
-      new Error("Your email address is not verified. Please verify your email first."),
-    );
-    renderLogin();
-
-    await fillAndSubmit(user, "a@b.com", "secret123");
-
-    await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith("/verify-email", {
-        state: { email: "a@b.com" },
-      }),
-    );
-  });
-
   it("does not leak the password into the DOM as plain text", async () => {
     const user = userEvent.setup();
     renderLogin();

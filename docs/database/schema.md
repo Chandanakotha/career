@@ -48,7 +48,7 @@ Every table except `users` hangs off `users`, directly or transitively. The two 
 
 ### users
 
-The account root. Every other table cascades from this one. It carries authentication state, the OTP machinery shared by the email-verification, forgot-password and email-change flows, the Stage 15 profile fields, and session tracking.
+The account root. Every other table cascades from this one. It carries authentication state, the recovery-code hash backing the email-free password reset, the Stage 15 profile fields, and session tracking. (The former OTP machinery — `otp_code`, `otp_expiry`, `otp_attempts`, `pending_email` — was removed once signup verification and email-based reset were dropped; see revision `e1f2a3b4c5d6` in section 5.)
 
 | Column | Type | Constraints |
 | --- | --- | --- |
@@ -58,10 +58,7 @@ The account root. Every other table cascades from this one. It carries authentic
 | `hashed_password` | String | not null |
 | `is_verified` | Boolean | not null, default `False` |
 | `is_active` | Boolean | not null, default `True` |
-| `otp_code` | String | nullable |
-| `otp_expiry` | DateTime(tz) | nullable |
-| `otp_attempts` | Integer | not null, default `0` |
-| `pending_email` | String | nullable — holds a requested new address until its OTP is verified |
+| `recovery_code_hash` | String | nullable — bcrypt hash of the email-free password-reset recovery code (revision `d1e2f3a4b5c6`); null for accounts that predate the feature until they regenerate one |
 | `job_title` | String | nullable |
 | `linkedin_url` | String | nullable |
 | `github_url` | String | nullable |
@@ -347,7 +344,7 @@ It also **deletes files before rows**, and this ordering is deliberate: `ON DELE
 
 ## 5. Migrations
 
-Eleven revisions, in chain order. The chain starts at `a114b1c3fb2d` and HEAD is `a2b3c4d5e6f7`.
+Fourteen revisions, in chain order. The chain starts at `a114b1c3fb2d` and HEAD is `e1f2a3b4c5d6`.
 
 | # | Revision | Summary |
 | --- | --- | --- |
@@ -361,7 +358,10 @@ Eleven revisions, in chain order. The chain starts at `a114b1c3fb2d` and HEAD is
 | 8 | `b2c3d4e5f6a7` — add_application_tracker_fields | Adds `applications.notes`, `match_score`, `recommendation` (the match snapshot) and `ix_applications_status`. |
 | 9 | `c3d4e5f6a7b8` — add_contact_management_fields | Adds `email_contacts.phone`, `linkedin`, `notes`, `updated_at`; backfills `status` with `UPDATE … WHERE status IS NULL` and then makes it `NOT NULL` with a `'Not Mailed'` default; adds indexes on `user_id`, `email`, `status`. |
 | 10 | `d4e5f6a7b8c9` — add_cold_email_campaign | Adds `email_templates.signature` and `created_at` plus `uq_email_templates_user_id`; creates `email_campaign_configs`, `campaigns` and `email_logs` with their indexes and the `contact_id … ON DELETE SET NULL` foreign key. |
-| 11 | `a2b3c4d5e6f7` — add_settings_and_user_preferences (**HEAD**) | Adds the profile and session columns to `users` (`pending_email`, `job_title`, `linkedin_url`, `github_url`, `portfolio_url`, `avatar_key`, `last_login_at`, `sessions_valid_from`), adds `email_campaign_configs.sender_name`, and rebuilds `settings` into a real preferences table. |
+| 11 | `a2b3c4d5e6f7` — add_settings_and_user_preferences | Adds the profile and session columns to `users` (`pending_email`, `job_title`, `linkedin_url`, `github_url`, `portfolio_url`, `avatar_key`, `last_login_at`, `sessions_valid_from`), adds `email_campaign_configs.sender_name`, and rebuilds `settings` into a real preferences table. |
+| 12 | `d1e2f3a4b5c6` — add_recovery_code_to_user | Adds the nullable `users.recovery_code_hash` (bcrypt hash of the recovery code) that backs the email-free password reset. Nullable so it applies to existing rows; accounts predating the feature regenerate a code from a logged-in session. |
+| 13 | `d2e3f4a5b6c7` — add_gmail_accounts | Creates `gmail_accounts` (one per user, `uq_gmail_accounts_user_id`, `ix_gmail_accounts_user_id`, `user_id … ON DELETE CASCADE`) holding the encrypted OAuth tokens used to send cold email from the user's own Gmail. |
+| 14 | `e1f2a3b4c5d6` — drop_unused_otp_columns_from_user (**HEAD**) | Drops the now-unused `users.otp_code`, `otp_expiry`, `otp_attempts` and `pending_email`. The OTP-based signup verification and email-based password reset were removed (reset is recovery-code based; email change is a single immediate step), leaving these columns with no reader or writer. `is_verified` is kept — it is still set and returned by the user API. `downgrade()` re-adds all four. |
 
 ### Why HEAD drops three `settings` columns
 
