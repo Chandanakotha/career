@@ -1,4 +1,4 @@
-"""Recent Activity Service (Stage 13 — Dashboard).
+"""Recent Activity Service (Dashboard).
 
 The project has no dedicated activity/audit table, so this service *derives* a
 "recent activity" feed from the timestamps already recorded on existing records

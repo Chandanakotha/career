@@ -1,4 +1,4 @@
-"""Contact Validation Service (Stage 11).
+"""Contact Validation Service.
 
 Validates contact fields and normalises imported rows. Pure and reusable — used
 by both single-contact creation and bulk import. No inference: a row with a

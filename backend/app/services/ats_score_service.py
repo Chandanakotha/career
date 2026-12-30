@@ -1,6 +1,6 @@
-"""ATS Score Service (Stage 7).
+"""ATS Score Service.
 
-Turns a Stage 6 compatibility report (categorised checks, no score) into a
+Turns a ATS analysis compatibility report (categorised checks, no score) into a
 weighted ATS **compatibility** score between 0 and 100, plus a category-wise
 breakdown, strengths, critical issues and recommendations.
 
@@ -14,7 +14,7 @@ Design rules honoured here:
   * **No hardcoded magic.** Category weights and per-status credit live in the
     ``SCORING_CONFIG`` / ``STATUS_CREDIT`` tables and are easy to tune.
 
-Every Stage 6 check contributes to exactly one scoring category (informational
+Every ATS analysis check contributes to exactly one scoring category (informational
 metadata checks are excluded). The final score is normalised over the categories
 that are actually present, so it is always in ``[0, 100]``.
 """
@@ -55,7 +55,7 @@ STATUS_CREDIT: dict[str, float] = {
     "failed": 0.0,
 }
 
-# Maps a Stage 6 check id to a scoring category. Section checks share a prefix and
+# Maps a ATS analysis check id to a scoring category. Section checks share a prefix and
 # are handled dynamically in :func:`_category_for`.
 CHECK_CATEGORY: dict[str, str] = {
     "file_format": "File Format",
@@ -124,7 +124,7 @@ def grade_for_score(score: int) -> tuple[str, str, str]:
 
 
 class ATSScoreService:
-    """Computes a weighted ATS compatibility score from a Stage 6 report."""
+    """Computes a weighted ATS compatibility score from a ATS analysis report."""
 
     def __init__(self, config: Optional[dict[str, int]] = None) -> None:
         self.config = config or SCORING_CONFIG

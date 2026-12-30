@@ -1,4 +1,4 @@
-# Render Blueprint for the Career SaaS backend.
+# Render Blueprint for the Career backend.
 # https://render.com/docs/blueprint-spec
 #
 # Import this from the Render dashboard (New > Blueprint) pointed at this repo.
@@ -18,7 +18,7 @@ services:
     # Migrations run once, before the new version receives traffic. On a fresh
     # production database this is the clean path. If the database was ever created
     # by create_all (dev), it is unstamped and this fails — see
-    # docs/deployment/README.md §3 before your first deploy.
+    # docs/deployment.md before your first deploy.
     preDeployCommand: alembic upgrade head
     # --proxy-headers: the rate limiter keys on X-Forwarded-For; without it every
     # caller collapses into the proxy's single bucket. Workers multiply the
@@ -62,10 +62,6 @@ services:
       - key: DATABASE_URL # postgresql+psycopg://USER:PASSWORD@HOST:5432/postgres
         sync: false
       - key: CORS_ORIGINS # exact frontend origin, e.g. https://career.vercel.app (no trailing slash, no "*")
-        sync: false
-      - key: RESEND_API_KEY # without it, EMAIL_PROVIDER falls back to a silent mock and auth is dead
-        sync: false
-      - key: MAIL_FROM # a verified Resend sender, e.g. no-reply@yourdomain.com
         sync: false
       - key: SUPABASE_URL
         sync: false

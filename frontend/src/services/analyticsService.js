@@ -1,4 +1,4 @@
-// Analytics API layer (Stage 14). Components call this service — never fetch()
+// Analytics API layer. Components call this service — never fetch()
 // directly. Analytics is read-only aggregation over the other modules, so every
 // call is a GET and the same filter object is accepted everywhere: one filter
 // set updates every section consistently.

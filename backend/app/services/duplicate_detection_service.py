@@ -1,4 +1,4 @@
-"""Duplicate Detection Service (Stage 11).
+"""Duplicate Detection Service.
 
 A duplicate is a contact with the **same email address** (case-insensitive) for
 the same user. This service centralises that rule so import, single-create and

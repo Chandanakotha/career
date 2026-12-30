@@ -1,4 +1,4 @@
-"""Template Service (Stage 12).
+"""Template Service.
 
 Manages the single email template per user and renders it for a contact,
 replacing the supported placeholders. Unknown/missing values become blank —
@@ -55,7 +55,7 @@ class EmailTemplateService:
     def save_signature(self, user_id: int, signature: str | None) -> dict:
         """Update only the signature, leaving subject/body untouched.
 
-        Settings (Stage 15) exposes the signature on its own, so it can't go
+        Settings exposes the signature on its own, so it can't go
         through :meth:`save` — that requires a subject and body, which a user who
         hasn't written their template yet doesn't have.
         """

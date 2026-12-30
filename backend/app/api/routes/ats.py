@@ -1,10 +1,10 @@
-"""ATS Compatibility API routes (Stage 6 analysis + Stage 7 scoring).
+"""ATS Compatibility API routes (analysis and scoring).
 
 All endpoints are scoped to the authenticated user's own resumes. Routes stay
 thin: they delegate to the service layer and translate ``ResumeServiceError`` into
 ``HTTPException``.
 
-    POST /ats/analyze                     -> Stage 6 compatibility report (no score)
+    POST /ats/analyze                     -> ATS analysis compatibility report (no score)
     POST /ats/score                       -> generate + store a scored report
     GET  /ats/report/{resume_id}          -> latest scored report for a resume
     GET  /ats/report/{resume_id}/pdf      -> latest scored report as a PDF download
@@ -63,7 +63,7 @@ def _pdf_response(report: dict) -> Response:
 
 
 # ---------------------------------------------------------------------------
-# Stage 6 — compatibility analysis (no score)
+# compatibility analysis (no score)
 # ---------------------------------------------------------------------------
 
 
@@ -84,7 +84,7 @@ def analyze_resume(
 
 
 # ---------------------------------------------------------------------------
-# Stage 7 — scoring + report
+# scoring + report
 # ---------------------------------------------------------------------------
 
 

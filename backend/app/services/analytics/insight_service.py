@@ -1,4 +1,4 @@
-"""Insight Service (Stage 14).
+"""Insight Service.
 
 Derives plain-language insights and short, actionable recommendations from the
 *already computed* analytics sections. It performs no queries of its own — every

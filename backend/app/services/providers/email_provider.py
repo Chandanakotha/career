@@ -1,4 +1,4 @@
-"""Email provider abstraction (Stage 12).
+"""Email provider abstraction.
 
 The campaign system talks to an abstract :class:`EmailProvider` and never calls a
 vendor SDK directly, so a new provider can be added by implementing this one
@@ -37,7 +37,7 @@ class EmailProvider(ABC):
     def send(self, to: str, subject: str, html: str, from_name: str | None = None) -> SendResult:
         """Send one email. Must never raise — return a SendResult instead.
 
-        ``from_name`` is the user's configured sender display name (Stage 15
+        ``from_name`` is the user's configured sender display name (settings
         settings). The address itself always comes from provider configuration;
         the name only decorates it.
         """

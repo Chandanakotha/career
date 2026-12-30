@@ -1,4 +1,4 @@
-"""Preparation Service (Stage 9).
+"""Preparation Service.
 
 Generates a concise, evidence-based preparation guide and JD-specific resume
 improvement suggestions. Every item is tied to a skill/keyword that is explicitly

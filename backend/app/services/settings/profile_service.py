@@ -1,4 +1,4 @@
-"""Profile Service (Stage 15).
+"""Profile Service.
 
 Owns the user's identity: display fields, profile photo, and the email change.
 Password and session concerns live in :mod:`security_service` — they change for

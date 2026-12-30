@@ -22,7 +22,7 @@ class User(Base):
     # logged-in session) before it can recover a forgotten password.
     recovery_code_hash = Column(String, nullable=True)
 
-    # Profile fields (Stage 15). All optional except full_name above.
+    # Profile fields. All optional except full_name above.
     job_title = Column(String, nullable=True)
     linkedin_url = Column(String, nullable=True)
     github_url = Column(String, nullable=True)
@@ -30,7 +30,7 @@ class User(Base):
     # Storage key of the profile photo (same StorageBackend the resumes use).
     avatar_key = Column(String, nullable=True)
 
-    # Session tracking (Stage 15).
+    # Session tracking.
     last_login_at = Column(DateTime(timezone=True), nullable=True)
     # "Logout from all devices": tokens issued before this instant are rejected.
     # Null means nothing has ever been revoked.

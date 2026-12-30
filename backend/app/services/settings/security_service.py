@@ -1,4 +1,4 @@
-"""Security Service (Stage 15).
+"""Security Service.
 
 Password changes and session control.
 

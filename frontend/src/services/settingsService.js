@@ -1,4 +1,4 @@
-// Settings API layer (Stage 15). Components call this service — never fetch()
+// Settings API layer. Components call this service — never fetch()
 // directly.
 //
 // Every update sends *only* the fields being changed: the backend applies

@@ -1,4 +1,4 @@
-// Section cards for the JD Analysis page (Stage 9). Each renders one evidence-
+// Section cards for the JD Analysis page. Each renders one evidence-
 // based section; all data comes from the backend analysis — nothing is inferred
 // on the client.
 import { useState } from "react"

@@ -8,7 +8,7 @@ class Application(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    # Optional link back to the job description this application came from (Stage 9
+    # Optional link back to the job description this application came from (job analysis
     # "Mark as Applied"). Nullable so applications added manually still work, and
     # SET NULL so deleting a JD keeps the application record for the tracker.
     jd_id = Column(Integer, ForeignKey("job_descriptions.id", ondelete="SET NULL"), nullable=True, index=True)
@@ -17,7 +17,7 @@ class Application(Base):
     applied_date = Column(Date, nullable=False)
     status = Column(String, default="Applied", nullable=False, index=True)
     job_link = Column(String, nullable=True)
-    # Free-form personal notes (Stage 10).
+    # Free-form personal notes.
     notes = Column(Text, nullable=True)
     # Snapshot of the match evidence at apply time (so the tracker can show the
     # original score/recommendation without re-matching).

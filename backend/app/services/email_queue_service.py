@@ -1,4 +1,4 @@
-"""Queue Service (Stage 12).
+"""Queue Service.
 
 Builds the ordered, capped list of contacts eligible for a send run — efficiently,
 in the database. Contacts are processed oldest-first (FIFO), so already-mailed

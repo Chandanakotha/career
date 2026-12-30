@@ -1,4 +1,4 @@
-"""Analytics API routes (Stage 14).
+"""Analytics API routes.
 
 Thin, read-only endpoints over :class:`AnalyticsService`. Every route is scoped to
 the authenticated user, so a user can only ever see their own analytics. All

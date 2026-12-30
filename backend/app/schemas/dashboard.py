@@ -1,4 +1,4 @@
-"""Pydantic schemas for the Dashboard (Stage 13).
+"""Pydantic schemas for the Dashboard.
 
 These mirror the aggregated payloads produced by :class:`DashboardService`. They
 are intentionally permissive (``extra: ignore``) so the aggregation layer can add

@@ -1,4 +1,4 @@
-"""Add jd_id link to applications (Stage 9 — Mark as Applied)
+"""Add jd_id link to applications (Mark as Applied)
 
 Revision ID: a1b2c3d4e5f6
 Revises: f0a1b2c3d4e5

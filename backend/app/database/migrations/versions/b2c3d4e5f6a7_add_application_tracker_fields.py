@@ -1,4 +1,4 @@
-"""Add application tracker fields (Stage 10): notes, match snapshot, status index
+"""Add application tracker fields: notes, match snapshot, status index
 
 Revision ID: b2c3d4e5f6a7
 Revises: a1b2c3d4e5f6

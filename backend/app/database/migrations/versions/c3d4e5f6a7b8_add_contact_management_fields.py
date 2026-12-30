@@ -1,4 +1,4 @@
-"""Add contact management fields (Stage 11): phone, linkedin, notes, updated_at, indexes
+"""Add contact management fields: phone, linkedin, notes, updated_at, indexes
 
 Revision ID: c3d4e5f6a7b8
 Revises: b2c3d4e5f6a7

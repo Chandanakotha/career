@@ -1,4 +1,4 @@
-"""Pydantic schemas for Analytics (Stage 14).
+"""Pydantic schemas for Analytics.
 
 These mirror the aggregated payloads produced by :class:`AnalyticsService`. Like
 the dashboard schemas they are intentionally permissive (``extra: ignore``) so the

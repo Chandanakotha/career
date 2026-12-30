@@ -1,4 +1,4 @@
-"""Scheduler Service (Stage 12).
+"""Scheduler Service.
 
 Owns the per-user schedule configuration and decides when a scheduled run is due.
 Enforces **one scheduled run per day** via ``last_run_date``. The actual trigger

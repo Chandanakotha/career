@@ -1,4 +1,4 @@
-"""Recommendation Service (Stage 9).
+"""Recommendation Service.
 
 Produces the evidence-based narrative around a match score: the "Why this score?"
 bullets and the final Decision Box. It reads only the factor evidence already

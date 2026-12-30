@@ -1,4 +1,4 @@
-"""Retry Service (Stage 12).
+"""Retry Service.
 
 Re-sends to contacts whose last attempt failed (all failed, or a selected subset).
 Reuses the campaign run pipeline so retries are logged and status-updated exactly

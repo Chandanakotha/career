@@ -1,4 +1,4 @@
-"""Pydantic schemas for the Cold Email Campaign module (Stage 12)."""
+"""Pydantic schemas for the Cold Email Campaign module."""
 
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
-"""Keyword Comparison Service (Stage 9).
+"""Keyword Comparison Service.
 
 Explicit, literal comparison of JD keywords against the resume — no semantic
-guessing. It can either recompute from raw text or, to reuse Stage 8 work,
+guessing. It can either recompute from raw text or, to reuse job matching work,
 extract the already-computed keyword evidence from a stored match breakdown.
 """
 

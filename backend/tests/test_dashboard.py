@@ -1,11 +1,11 @@
-"""Stage 13 verification — Dashboard aggregation.
+"""Tests: Dashboard aggregation.
 
 Drives the /api/dashboard endpoints over a temporary SQLite DB against seeded
 data from every module (resume, ATS score, JD + match, application, contacts,
 campaign) and checks the aggregated figures, activity feed, notifications, tips,
 charts, recent items, global search and per-user isolation.
 
-    ./venv/bin/python tests/test_dashboard_stage13.py
+    ./venv/bin/python tests/test_dashboard.py
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-_tmp = tempfile.mkdtemp(prefix="dash_stage13_")
+_tmp = tempfile.mkdtemp(prefix="dash_")
 os.environ["UPLOAD_DIR"] = _tmp
 
 import app.database.session as session_mod  # noqa: E402

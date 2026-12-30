@@ -1,4 +1,4 @@
-"""Data-access layer for email contacts (Stage 11). Scoped by ``user_id``.
+"""Data-access layer for email contacts. Scoped by ``user_id``.
 
 Listing and bulk operations run server-side so the module scales to large
 imports (10k+). Bulk insert uses ``bulk_insert_mappings`` for speed.

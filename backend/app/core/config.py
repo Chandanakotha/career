@@ -30,7 +30,7 @@ def _default_database_url() -> str:
 
     ``app.database.session`` builds the engine at import time from this value,
     and ``create_engine("")`` raises ``ArgumentError: Could not parse SQLAlchemy
-    URL``. That is exactly what broke CI: the Stage 1-15 verification scripts
+    URL``. That is exactly what broke CI: the standalone test programs
     import ``app.database.session`` (constructing the engine) *before* swapping
     in their own in-memory SQLite engine, so with no ``.env`` present and
     ``DATABASE_URL`` unset the import crashed before the swap could happen.
@@ -146,7 +146,7 @@ class Settings:
     # Maximum allowed upload size in bytes (10 MB).
     MAX_FILE_SIZE: int = int(os.getenv("MAX_FILE_SIZE", str(10 * 1024 * 1024)))
 
-    # ----- Cold email provider (Stage 12) -----
+    # ----- Cold email provider -----
     # The app no longer requires or ships a mail service: cold email is sent from
     # the user's own connected Gmail, and no other feature sends email. These vars
     # remain only to feed the dormant Resend branch of the cold-email provider

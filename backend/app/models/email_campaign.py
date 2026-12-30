@@ -1,4 +1,4 @@
-"""Cold email campaign models (Stage 12): scheduler config, campaign runs, logs."""
+"""Cold email campaign models: scheduler config, campaign runs, logs."""
 
 from sqlalchemy import Column, Integer, String, Text, Boolean, Date, DateTime, Float, ForeignKey
 from sqlalchemy.sql import func

@@ -1,4 +1,4 @@
-"""Stage 12 verification — Cold Email Campaign.
+"""Tests: Cold Email Campaign.
 
 Full API over a temporary SQLite DB using the deterministic DevEmailProvider
 (addresses starting with 'fail' or on 'invalid.test' fail on purpose). Covers
@@ -6,7 +6,7 @@ template save, placeholder replacement, send-now, daily limit, status updates,
 pause/resume/stop, retry, clear marks, scheduler (one-run-per-day), history, logs,
 provider abstraction and security.
 
-    ./venv/bin/python tests/test_email_stage12.py
+    ./venv/bin/python tests/test_email.py
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-_tmp = tempfile.mkdtemp(prefix="email_stage12_")
+_tmp = tempfile.mkdtemp(prefix="email_")
 os.environ["UPLOAD_DIR"] = _tmp
 
 import app.database.session as session_mod  # noqa: E402

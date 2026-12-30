@@ -1,4 +1,4 @@
-"""Pydantic schemas for the Contact Management module (Stage 11)."""
+"""Pydantic schemas for the Contact Management module."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 """Consistent API error responses.
 
-Before Stage 16 there were zero exception handlers registered, so anything a
+Without registered exception handlers, anything a
 route didn't explicitly catch became a bare 500 with a traceback on stderr and no
 log record tying it to a request.
 """

@@ -3,14 +3,10 @@
 
     ./venv/bin/python tests/run_all.py
 
-Two suites exist for a reason:
-
-* ``tests/suite/`` — the pytest suite (Stage 16 onwards). Fixtures, coverage.
-* ``tests/test_*_stage<N>.py`` — the Stage 1-15 verification scripts. Each is a
-  standalone program that swaps the global SQLAlchemy engine at import time for
-  its own temporary database. Importing two into one interpreter makes the second
-  swap win and the first silently share the wrong engine, so they must each run
-  in a fresh process. That is what this runner does.
+* ``tests/suite/`` is the pytest suite.
+* ``tests/test_*.py`` are standalone programs, one per feature. Each swaps the
+  database engine for its own temporary one at import time, so each needs a fresh
+  process. This runner starts them one by one.
 """
 
 from __future__ import annotations
@@ -37,7 +33,7 @@ def main() -> int:
         "pytest suite (tests/suite)", [PYTHON, "-m", "pytest", "tests/suite", "-q"]
     )
 
-    for script in sorted(TESTS_DIR.glob("test_*_stage*.py")):
+    for script in sorted(TESTS_DIR.glob("test_*.py")):
         results[script.name] = _run(script.name, [PYTHON, str(script)])
 
     print(f"\n{'=' * 70}\n  SUMMARY\n{'=' * 70}")

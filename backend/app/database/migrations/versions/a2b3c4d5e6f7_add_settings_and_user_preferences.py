@@ -1,11 +1,11 @@
-"""Settings & user preferences (Stage 15)
+"""Settings & user preferences
 
 Adds the profile / session columns the settings module needs on `users`, a
 sender name on `email_campaign_configs`, and rebuilds `settings` into a real
 per-user preferences table.
 
 The three original `settings` columns (daily_email_limit, send_time, timezone)
-are dropped: they duplicated `email_campaign_configs`, which is what the Stage 12
+are dropped: they duplicated `email_campaign_configs`, which is what the email campaign
 scheduler actually reads, and nothing ever read the copies here. Dropping them
 leaves one source of truth per setting.
 

@@ -1,4 +1,4 @@
-"""ATS Service (Stage 6) — orchestration.
+"""ATS Service — orchestration.
 
 Ties the parsing and validation layers together and persists the result:
 
@@ -54,7 +54,7 @@ class ATSService:
         """Return ``(resume, compatibility_report)``, reusing the cached analysis
         when the resume file is unchanged.
 
-        This is the single source of Stage 6 parsed data. Stage 7 scoring calls it
+        This is the single source of ATS analysis parsed data. ATS scoring scoring calls it
         with ``force=False`` so a resume is never re-parsed unnecessarily; the
         cache is refreshed only when missing, stale (file replaced) or forced.
         """
@@ -84,7 +84,7 @@ class ATSService:
 
     def analyze(self, user_id: int, resume_id: Optional[int] = None,
                 force: bool = True) -> dict:
-        """Parse + validate a resume and cache the report (Stage 6 endpoint).
+        """Parse + validate a resume and cache the report .
 
         Defaults to the active resume when ``resume_id`` is omitted.
         """

@@ -1,6 +1,6 @@
 // Sortable JD results table. Columns: Company, Job Title, Match Score,
 // Recommendation, Upload Date, Actions. Clicking a row opens the detailed
-// analysis page (Stage 9).
+// analysis page.
 import { Trash2, FileText, ClipboardPaste, ChevronRight } from "lucide-react"
 import {
   Table, TableHeader, TableBody, TableRow, TableHead, TableCell,

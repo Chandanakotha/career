@@ -1,4 +1,4 @@
-"""Search Service (Stage 10).
+"""Search Service.
 
 Builds a case-insensitive, partial-match search condition over an application's
 company, job title, status and applied date. Returns SQLAlchemy clauses so the

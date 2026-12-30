@@ -1,4 +1,4 @@
-"""Application Tracker API routes (Stage 10).
+"""Application Tracker API routes.
 
     GET    /applications              -> list (search/filter/sort/paginate) + summary
     GET    /applications/search       -> search shortcut (?q=)
@@ -7,7 +7,7 @@
     PATCH  /applications/{id}/status   -> update status only
     DELETE /applications/{id}          -> delete
 
-Applications are created automatically via Stage 9 "Mark as Applied" — there is no
+Applications are created automatically via job analysis "Mark as Applied" — there is no
 manual create endpoint, which keeps entries duplicate-free. All endpoints are
 scoped to the authenticated user.
 """
@@ -65,7 +65,7 @@ def list_applications(
 ):
     """List the user's applications with server-side search/filter/sort/pagination.
 
-    An omitted sort/status falls back to the user's Stage 15 defaults; sending
+    An omitted sort/status falls back to the user's settings defaults; sending
     either explicitly (including ``status=All``) overrides the preference.
     """
     defaults = PreferenceService(db).application_defaults(current_user.id)

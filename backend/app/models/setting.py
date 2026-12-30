@@ -5,23 +5,23 @@ from app.database.session import Base
 
 
 class Setting(Base):
-    """Per-user preferences (Stage 15).
+    """Per-user preferences.
 
     One row per user, created on first read. This table holds *only* the
     preferences that have no other home. Deliberately absent:
 
       * daily email limit / send time / timezone -> ``EmailCampaignConfig``
-        (Stage 12), which is what the campaign scheduler actually reads. This
+       , which is what the campaign scheduler actually reads. This
         table used to carry duplicate columns for those three; nothing ever read
         them, and two sources of truth for one setting is how they drift apart,
-        so Stage 15 removed them.
-      * email signature -> ``EmailTemplate`` (Stage 12), which renders it into
+        so they were removed.
+      * email signature -> ``EmailTemplate``, which renders it into
         every send; sender name -> ``EmailCampaignConfig``.
-      * which resume is active -> ``Resume.is_active`` (Stage 4).
+      * which resume is active -> ``Resume.is_active``.
 
     Settings that do live here are read by the modules they configure: the
-    application defaults by the Stage 10 tracker, the resume display order by the
-    Stage 4 list, and ``auto_run_ats`` by the Stage 5 upload flow.
+    application defaults by the application tracker tracker, the resume display order by the
+    resume list list, and ``auto_run_ats`` by the resume upload upload flow.
     """
 
     __tablename__ = "settings"

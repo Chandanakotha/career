@@ -1,4 +1,4 @@
-"""Data-access layer for job applications (Stage 9 + Stage 10).
+"""Data-access layer for job applications.
 
 Every query is scoped by ``user_id``. Listing is done server-side (filter + search
 + sort + pagination) so the tracker scales to thousands of records.
@@ -30,7 +30,7 @@ class ApplicationRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    # ---------- Stage 9 apply/unapply ----------
+    # ---------- job analysis apply/unapply ----------
     def get_by_jd(self, user_id: int, jd_id: int) -> Optional[Application]:
         return (
             self.db.query(Application)
@@ -53,7 +53,7 @@ class ApplicationRepository:
     def refresh(self, app: Application) -> None:
         self.db.refresh(app)
 
-    # ---------- Stage 10 tracker ----------
+    # ---------- application tracker tracker ----------
     def get_by_id(self, user_id: int, app_id: int) -> Optional[Application]:
         return (
             self.db.query(Application)

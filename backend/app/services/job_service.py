@@ -1,4 +1,4 @@
-"""JobService (Stage 8) — job-description CRUD, listing, search/sort/filter.
+"""JobService — job-description CRUD, listing, search/sort/filter.
 
 Handles storing pasted or uploaded JDs and assembling the results list (each JD
 joined with its match against the user's **active** resume), plus the summary,

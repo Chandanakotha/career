@@ -1,4 +1,4 @@
-"""Skill / keyword taxonomy and evidence extraction (Stage 8).
+"""Skill / keyword taxonomy and evidence extraction.
 
 Pure, deterministic helpers used by both JD parsing and resume matching. There is
 **no inference here** — a skill is only reported when a known alias for it appears

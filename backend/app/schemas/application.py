@@ -1,4 +1,4 @@
-"""Pydantic schemas for the Application Tracker (Stage 10)."""
+"""Pydantic schemas for the Application Tracker."""
 
 from __future__ import annotations
 

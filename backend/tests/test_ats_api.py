@@ -1,10 +1,10 @@
-"""Stage 6 HTTP integration test — the full ATS API path over a SQLite DB.
+"""Tests: the full ATS API path over a SQLite DB.
 
 Exercises the real FastAPI app, auth dependency, services, repository and JSON
 column end-to-end (Postgres is not reachable in this environment, so we bind the
 app to a temporary SQLite database). Run with the project venv:
 
-    ./venv/bin/python tests/test_ats_api_stage6.py
+    ./venv/bin/python tests/test_ats_api.py
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from sqlalchemy.pool import StaticPool  # noqa: E402
 from starlette.testclient import TestClient  # noqa: E402
 
 # --- Bind everything to a throwaway SQLite DB + temp upload dir BEFORE app import
-_tmp = tempfile.mkdtemp(prefix="ats_stage6_")
+_tmp = tempfile.mkdtemp(prefix="ats_")
 os.environ["UPLOAD_DIR"] = _tmp
 
 import app.database.session as session_mod  # noqa: E402
@@ -152,8 +152,8 @@ def run():
     check(all(c["status"] in {"passed", "warning", "failed", "information"} for c in body["checks"]),
           "every check has a valid category")
 
-    # --- Re-running analyze reuses cached parsed data (Stage 6 caches the analysis;
-    #     GET /report now returns the Stage 7 *scored* report, covered separately).
+    # --- Re-running analyze reuses cached parsed data (ATS analysis caches the analysis;
+    #     GET /report now returns the ATS scoring *scored* report, covered separately).
     print("\n[POST /api/ats/analyze — cache reuse]")
     r2 = client.post("/api/ats/analyze", json={"resume_id": resume_id, "force": False})
     check(r2.status_code == 200, f"cached analyze returns 200 (got {r2.status_code})")

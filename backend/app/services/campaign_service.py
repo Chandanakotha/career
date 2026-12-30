@@ -1,4 +1,4 @@
-"""Campaign Service (Stage 12) — orchestration.
+"""Campaign Service — orchestration.
 
 Runs a campaign: builds the eligible queue (respecting the daily limit), renders
 the template per contact, dispatches via the provider, logs every attempt, updates
@@ -114,7 +114,7 @@ class CampaignService:
             if campaign.status == "stopped" or (config and config.paused):
                 break
             subject, html = self.templates.render(template, contact)
-            # Sender display name comes from the user's Stage 15 campaign settings.
+            # Sender display name comes from the user's settings campaign settings.
             result = dispatch.send(
                 contact.email, subject, html,
                 from_name=config.sender_name if config else None,

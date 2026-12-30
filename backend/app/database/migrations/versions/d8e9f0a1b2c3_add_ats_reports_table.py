@@ -1,4 +1,4 @@
-"""Add ats_reports table (Stage 6 — ATS compatibility)
+"""Add ats_reports table (ATS compatibility)
 
 Revision ID: d8e9f0a1b2c3
 Revises: c7d8e9f0a1b2
@@ -22,7 +22,7 @@ def upgrade() -> None:
     """Upgrade schema."""
     # One cached ATS compatibility report per resume. The full structured report
     # (categorised checks + summary + extracted contact info) is stored as JSON.
-    # No score column — scoring arrives in Stage 7.
+    # No score column: scores live in ats_score_reports.
     op.create_table(
         'ats_reports',
         sa.Column('id', sa.Integer(), nullable=False),

@@ -1,4 +1,4 @@
-"""Dashboard Service (Stage 13) — aggregation & orchestration.
+"""Dashboard Service — aggregation & orchestration.
 
 The single entry point behind the ``/api/dashboard`` endpoints. It owns no
 feature logic: it composes data that already lives in the modules —

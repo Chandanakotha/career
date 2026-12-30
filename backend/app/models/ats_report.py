@@ -5,12 +5,12 @@ from app.database.session import Base
 
 
 class ATSReport(Base):
-    """Cached ATS compatibility report for a resume (Stage 6).
+    """Cached ATS compatibility report for a resume.
 
     One row per resume: analysing the same resume again overwrites its report so
     we never store stale duplicates. The full structured report (checks, summary,
     extracted contact info) is stored as JSON in ``report`` — no score is stored,
-    scoring arrives in Stage 7.
+    scoring is separate.
     """
 
     __tablename__ = "ats_reports"

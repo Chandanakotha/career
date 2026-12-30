@@ -1,4 +1,4 @@
-"""Stage 15 verification — Settings & User Preferences.
+"""Tests: Settings & User Preferences.
 
 Drives the /api/settings endpoints over a temporary SQLite DB: profile updates
 and photo upload, the password change, the immediate (email-free) email change,
@@ -6,7 +6,7 @@ notification / resume / application / campaign preferences (including that they
 actually reach the modules that read them), data export, targeted deletes,
 account deletion, session revocation, and per-user isolation.
 
-    ./venv/bin/python tests/test_settings_stage15.py
+    ./venv/bin/python tests/test_settings.py
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-_tmp = tempfile.mkdtemp(prefix="settings_stage15_")
+_tmp = tempfile.mkdtemp(prefix="settings_")
 os.environ["UPLOAD_DIR"] = _tmp
 
 import app.database.session as session_mod  # noqa: E402
@@ -268,7 +268,7 @@ def main():
     check(listed["applications"][0]["status"] == "Waiting",
           f"new application uses the default status preference (got {listed['applications'][0]['status']})")
 
-    print("\n[Email campaign settings — reach the Stage 12 module]")
+    print("\n[Email campaign settings — reach the email campaign module]")
     campaign = client.get("/api/settings").json()["preferences"]["email_campaign"]
     check(campaign["daily_limit"] == 30, f"daily limit default 30 (got {campaign['daily_limit']})")
     check(campaign["send_time"] == "09:00", "send time default")
@@ -284,13 +284,13 @@ def main():
     check(c["timezone"] == "Asia/Kolkata", "timezone stored")
     check(c["sender_name"] == "Jordan from Acme", "sender name stored")
     check(c["signature"] == "Best,\nJordan", "signature stored")
-    # Written through to Stage 12's own endpoint, not a private copy.
+    # Written through to email campaign's own endpoint, not a private copy.
     status = client.get("/api/email/status").json()
-    check(status["scheduler"]["daily_limit"] == 75, "Stage 12 /email/status sees the new limit")
-    check(status["scheduler"]["send_time"] == "07:30", "Stage 12 sees the new send time")
-    check(status["scheduler"]["scheduler_enabled"] is True, "Stage 12 sees the scheduler enabled")
+    check(status["scheduler"]["daily_limit"] == 75, "email campaign /email/status sees the new limit")
+    check(status["scheduler"]["send_time"] == "07:30", "email campaign sees the new send time")
+    check(status["scheduler"]["scheduler_enabled"] is True, "email campaign sees the scheduler enabled")
     check(client.get("/api/email/template").json()["signature"] == "Best,\nJordan",
-          "Stage 12 template carries the signature")
+          "email campaign template carries the signature")
     check(client.put("/api/settings/preferences", json={"send_time": "25:00"}).status_code == 422,
           "invalid send time rejected by the scheduler's own validation")
     check(client.put("/api/settings/preferences", json={"daily_limit": 0}).status_code == 422,

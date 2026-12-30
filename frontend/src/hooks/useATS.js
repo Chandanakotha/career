@@ -1,4 +1,4 @@
-// Hooks for the ATS Results page (Stage 7): load the latest scored report and
+// Hooks for the ATS Results page: load the latest scored report and
 // history for the selected resume, generate a fresh report, and view previous
 // reports. Every effect state update sits behind an `await` boundary to match
 // the project's lint rules and avoid cascading renders.

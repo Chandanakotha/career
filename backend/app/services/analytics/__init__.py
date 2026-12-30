@@ -1,4 +1,4 @@
-"""Analytics module (Stage 14).
+"""Analytics module.
 
 A read-only insights layer built entirely on top of the data the other modules
 already own (ATS score reports, JD matches, applications, cold-email logs). It

@@ -1,10 +1,10 @@
-"""Stage 9 verification — single-JD analysis + Mark as Applied.
+"""Tests: single-JD analysis + Mark as Applied.
 
 Unit-tests the recommendation / keyword-comparison / preparation services, then
 drives the full API over a temporary SQLite DB (analysis sections, evidence
 accuracy, no-guessing, apply/unapply, reuse, security, error handling).
 
-    ./venv/bin/python tests/test_jd_stage9.py
+    ./venv/bin/python tests/test_job_analysis.py
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-_tmp = tempfile.mkdtemp(prefix="jd_stage9_")
+_tmp = tempfile.mkdtemp(prefix="jd_")
 os.environ["UPLOAD_DIR"] = _tmp
 
 import app.database.session as session_mod  # noqa: E402

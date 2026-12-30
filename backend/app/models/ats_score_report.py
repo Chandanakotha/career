@@ -5,7 +5,7 @@ from app.database.session import Base
 
 
 class ATSScoreReport(Base):
-    """A single scored ATS report snapshot (Stage 7 — history).
+    """A single scored ATS report snapshot (history).
 
     Unlike the one-per-resume analysis cache (:class:`ATSReport`), this table is an
     append-only history: every scoring run inserts a new row and previous reports
@@ -13,7 +13,7 @@ class ATSScoreReport(Base):
     so users can look back at how their ATS compatibility evolved.
 
     The full scored report (score, grade, category breakdown, strengths, critical
-    issues, recommendations + the underlying Stage 6 checks) is stored as JSON in
+    issues, recommendations + the underlying ATS analysis checks) is stored as JSON in
     ``report``. ``score`` and ``grade`` are denormalised into columns so history
     lists can be rendered without deserialising every report.
     """

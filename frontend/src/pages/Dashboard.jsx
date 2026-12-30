@@ -1,4 +1,4 @@
-// Stage 13 — Career SaaS Dashboard.
+// Career: dashboard page.
 // Fetches the full aggregated overview in a single call and distributes it to
 // prop-driven section components. Read-only; every figure comes from existing
 // modules via /api/dashboard.

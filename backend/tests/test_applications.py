@@ -1,10 +1,10 @@
-"""Stage 10 verification — Application Tracker.
+"""Tests: Application Tracker.
 
-Drives the full API over a temporary SQLite DB: auto-creation from Stage 9 apply,
+Drives the full API over a temporary SQLite DB: auto-creation from job analysis apply,
 unapply removal, search, filters, sorting, pagination, status + notes updates,
 summary cards and ownership security.
 
-    ./venv/bin/python tests/test_applications_stage10.py
+    ./venv/bin/python tests/test_applications.py
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-_tmp = tempfile.mkdtemp(prefix="apps_stage10_")
+_tmp = tempfile.mkdtemp(prefix="apps_")
 os.environ["UPLOAD_DIR"] = _tmp
 
 import app.database.session as session_mod  # noqa: E402
@@ -121,7 +121,7 @@ def test_api():
     other_id = seed("intruder10@example.com")
     as_user(user_id)
 
-    print("\n[Auto-creation from Stage 9 apply]")
+    print("\n[Auto-creation from job analysis apply]")
     jd1 = upload_and_apply(client, "Acme", "Backend Engineer")
     jd2 = upload_and_apply(client, "Globex", "Frontend Engineer")
     jd3 = upload_and_apply(client, "Initech", "Platform Engineer")
@@ -130,7 +130,7 @@ def test_api():
     acme = next(a for a in lst["applications"] if a["company_name"] == "Acme")
     check(acme["status"] == "Applied", "auto-created status = Applied")
     check(acme["applied_date"] is not None, "applied_date auto-filled")
-    check(acme["match_score"] is not None, "match score snapshotted from Stage 9")
+    check(acme["match_score"] is not None, "match score snapshotted from job analysis")
     check(acme["jd_id"] == jd1, "application links back to the JD")
 
     print("\n[Unmark applied removes the record]")

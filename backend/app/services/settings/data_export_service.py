@@ -1,4 +1,4 @@
-"""Data Export Service (Stage 15).
+"""Data Export Service.
 
 Builds a complete, portable copy of everything the app holds for one user — the
 "download my data" bundle. Read-only and scoped by ``user_id``.
@@ -6,8 +6,7 @@ Builds a complete, portable copy of everything the app holds for one user — th
 JSON is the only format offered, deliberately: this is a faithful dump of related
 records (resumes, reports, matches, applications, contacts, campaigns), and
 flattening that into a spreadsheet would lose the structure. Per-module tabular
-exports already exist where they make sense — contacts (Stage 11) and analytics
-(Stage 14).
+exports already exist where they make sense — contacts and analytics.
 
 Resume *files* are described but not embedded; the bundle stays a readable
 document rather than a base64 blob, and the files remain downloadable from the

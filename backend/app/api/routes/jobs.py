@@ -1,4 +1,4 @@
-"""JD Matching API routes (Stage 8).
+"""JD Matching API routes.
 
     POST   /jobs/upload   -> store a JD (pasted text or an uploaded TXT/PDF/DOCX)
     POST   /jobs/match    -> match the active resume against all (or given) JDs
@@ -170,7 +170,7 @@ def delete_job(
 
 
 # ---------------------------------------------------------------------------
-# Stage 9 — single-JD analysis + apply
+# single-JD analysis + apply
 # ---------------------------------------------------------------------------
 
 

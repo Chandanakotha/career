@@ -1,4 +1,4 @@
-// ATS score presentation helpers (Stage 7).
+// ATS score presentation helpers.
 // The backend is the source of truth for the score, grade and colour key; these
 // helpers map that colour key to concrete theme values for the UI and provide a
 // safe client-side fallback if a report is missing its grade metadata.

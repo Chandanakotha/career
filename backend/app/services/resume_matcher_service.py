@@ -1,9 +1,9 @@
-"""Resume Matcher Service (Stage 8) — orchestration.
+"""Resume Matcher Service — orchestration.
 
 Builds the active resume's profile **once** and matches it against many job
 descriptions, wiring together the parsing, matching and scoring layers:
 
-    active resume --(Stage 6 parser)--> resume profile
+    active resume --(ATS analysis parser)--> resume profile
     job description --(JD Parser)------> requirements profile   (cached on the JD)
     (resume profile, requirements) --(Matching Engine)--> evidence
     evidence --(Score Calculator)--> score + recommendation --> persisted JDMatch

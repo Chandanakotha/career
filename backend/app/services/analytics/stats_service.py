@@ -1,4 +1,4 @@
-"""Analytics Statistics Service (Stage 14).
+"""Analytics Statistics Service.
 
 Builds the four data-source sections of the analytics dashboard — ATS, JD match,
 applications and cold email — as aggregates over existing rows. It reuses the

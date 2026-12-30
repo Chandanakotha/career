@@ -1,4 +1,4 @@
-"""Analytics Export Service (Stage 14).
+"""Analytics Export Service.
 
 Serialises the computed analytics payload to a downloadable CSV, Excel (XLSX) or
 PDF. Reuses the libraries already in the project — ``csv`` / ``openpyxl`` (as in

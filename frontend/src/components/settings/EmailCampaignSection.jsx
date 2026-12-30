@@ -1,4 +1,4 @@
-// Email Campaign settings. These write straight through to the Stage 12 modules
+// Email Campaign settings. These write straight through to the email campaign modules
 // that read them (the scheduler config and the email template), so what's set
 // here is what the campaign actually uses — there is no separate copy.
 import { useState } from "react"

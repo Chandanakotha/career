@@ -1,4 +1,4 @@
-"""Settings API routes (Stage 15).
+"""Settings API routes.
 
 Every route is authenticated and scoped to the calling user — there is no way to
 address another user's settings. Three operations additionally require the

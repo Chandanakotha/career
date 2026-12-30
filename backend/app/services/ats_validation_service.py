@@ -1,4 +1,4 @@
-"""ATS Validation Service (Stage 6).
+"""ATS Validation Service.
 
 Turns a :class:`~app.utils.resume_parser.ParsedResume` into a structured list of
 ATS compatibility checks. Every check is placed into exactly one of four UI
@@ -7,7 +7,7 @@ non-passing check carries an ``issue``, ``reason`` and short ``fix`` so the
 frontend can render actionable recommendations.
 
 **This service does not compute a score.** It only reports findings. Scoring and
-JD matching arrive in Stage 7 and can consume this same output unchanged.
+JD matching live elsewhere and can consume this same output unchanged.
 """
 
 from __future__ import annotations

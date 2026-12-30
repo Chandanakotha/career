@@ -1,4 +1,4 @@
-"""Dashboard API routes (Stage 13).
+"""Dashboard API routes.
 
 Thin, read-only endpoints over :class:`DashboardService`. Every route is scoped to
 the authenticated user, so a user can only ever see their own aggregated data.

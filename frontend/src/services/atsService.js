@@ -1,4 +1,4 @@
-// ATS Compatibility API layer (Stage 6).
+// ATS Compatibility API layer.
 // Components call this service — never fetch() directly.
 import { ATS_ENDPOINTS } from "@/constants/api"
 

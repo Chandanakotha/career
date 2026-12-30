@@ -1,4 +1,4 @@
-"""Settings repository (Stage 15).
+"""Settings repository.
 
 Row access for the per-user :class:`Setting` preferences row. Like every other
 repository here, all queries are scoped by ``user_id``.
@@ -22,7 +22,7 @@ class SettingsRepository:
         """Return the user's preferences row, creating it with model defaults.
 
         Preferences are created lazily on first read rather than at signup, so
-        users created before Stage 15 get a row the first time they need one.
+        older users get a row the first time they need one.
         """
         row = self.get(user_id)
         if row is None:

@@ -1,4 +1,4 @@
-// JD Matching API layer (Stage 8). Components call this service — never fetch()
+// JD Matching API layer. Components call this service — never fetch()
 // directly.
 import { JOB_ENDPOINTS } from "@/constants/api"
 

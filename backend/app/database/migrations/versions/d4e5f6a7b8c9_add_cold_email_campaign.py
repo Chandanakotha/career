@@ -1,4 +1,4 @@
-"""Add cold email campaign (Stage 12): template signature, config, campaigns, logs
+"""Add cold email campaign: template signature, config, campaigns, logs
 
 Revision ID: d4e5f6a7b8c9
 Revises: c3d4e5f6a7b8

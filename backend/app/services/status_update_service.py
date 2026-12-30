@@ -1,4 +1,4 @@
-"""Status Update Service (Stage 10).
+"""Status Update Service.
 
 Validates and applies application status changes. Any status may be set at any
 time (no forced workflow), but the value must be one of the allowed statuses.

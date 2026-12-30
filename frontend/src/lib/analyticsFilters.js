@@ -1,4 +1,4 @@
-// Shared definition of the analytics filter set (Stage 14).
+// Shared definition of the analytics filter set.
 //
 // Lives outside the components so the filter drawer and the API service agree on
 // one thing: which values mean "not filtering". The backend treats an absent

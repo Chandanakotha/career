@@ -1,7 +1,7 @@
-"""Application Service (Stage 9 apply/unapply + Stage 10 tracker).
+"""Application Service (apply, unapply and tracking).
 
 Orchestrates job-application management:
-  * mark/unmark applied (Stage 9) — idempotent, snapshots the match evidence
+  * mark/unmark applied — idempotent, snapshots the match evidence
   * list with server-side search + filter + sort + pagination and summary cards
   * get / update (job link, notes, company, title) / update status / delete
 
@@ -42,12 +42,12 @@ class ApplicationService:
         self._today = today or date.today()
 
     def _default_status(self, user_id: int) -> str:
-        """The status a new application starts in (Stage 15 preference)."""
+        """The status a new application starts in (settings preference)."""
         prefs = SettingsRepository(self.db).get(user_id)
         return prefs.default_application_status if prefs else DEFAULT_STATUS
 
     # ------------------------------------------------------------------
-    # Stage 9 — apply / unapply
+    # apply / unapply
     # ------------------------------------------------------------------
     def _get_jd(self, user_id: int, jd_id: int) -> JobDescription:
         jd = self.jobs.get_by_id(jd_id, user_id)
@@ -99,7 +99,7 @@ class ApplicationService:
             self.repo.commit()
 
     # ------------------------------------------------------------------
-    # Stage 10 — tracker
+    # tracker
     # ------------------------------------------------------------------
     def get_or_404(self, user_id: int, app_id: int) -> Application:
         app = self.repo.get_by_id(user_id, app_id)

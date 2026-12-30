@@ -1,4 +1,4 @@
-"""Contact Management API routes (Stage 11).
+"""Contact Management API routes.
 
     POST   /contacts/import   -> import CSV/XLSX (with a duplicate strategy)
     GET    /contacts/export   -> export CSV/XLSX (all, filtered, or selected ids)

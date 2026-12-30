@@ -32,7 +32,7 @@ pyjwt==2.10.1
 
 python-multipart==0.0.20
 
-# ----- Production storage (Stage 17) -----
+# ----- Production storage  -----
 # Supabase Storage backend (STORAGE_BACKEND=supabase). Only needed in production;
 # local development and the test suite run STORAGE_BACKEND=local and import the
 # storage module without it. Pinned as a 2.x range rather than an exact version
@@ -40,7 +40,7 @@ python-multipart==0.0.20
 # `pip freeze | grep -i supabase` after install and pin the exact version here.
 supabase>=2.6,<3
 
-# ----- Testing (Stage 16) -----
+# ----- Testing  -----
 pytest==9.1.1
 pytest-cov==7.1.0
 # httpx is also a RUNTIME dependency: the Gmail OAuth flow and Gmail API send

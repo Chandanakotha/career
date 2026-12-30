@@ -1,4 +1,4 @@
-"""Export Service (Stage 11).
+"""Export Service.
 
 Serialises contacts to CSV or XLSX bytes for download. Reusable and independent
 of the HTTP layer.

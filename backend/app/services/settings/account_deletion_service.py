@@ -1,4 +1,4 @@
-"""Account Deletion Service (Stage 15).
+"""Account Deletion Service.
 
 Destructive operations, kept in one place so the rules around them are visible
 together: the targeted "delete all X" clears, and the irreversible account

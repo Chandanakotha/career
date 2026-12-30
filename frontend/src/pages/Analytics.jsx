@@ -1,4 +1,4 @@
-// Stage 14 — Career SaaS Analytics.
+// Career: analytics page.
 // Fetches the full analytics payload in a single call and distributes it to
 // prop-driven sections. Read-only: every figure, insight and recommendation is
 // computed by /api/analytics from data the other modules already own.

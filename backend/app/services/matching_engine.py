@@ -1,4 +1,4 @@
-"""Matching Engine (Stage 8).
+"""Matching Engine.
 
 Compares a resume profile against a JD requirements profile and produces a
 per-factor evidence report: what matched, what is missing, and — crucially —

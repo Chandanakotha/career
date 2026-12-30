@@ -1,4 +1,4 @@
-"""Notification Service (Stage 13 — Dashboard).
+"""Notification Service (Dashboard).
 
 Derives contextual notifications and tips purely from the user's aggregated data.
 There is no notifications table: every item is a rule evaluated against the
@@ -19,7 +19,7 @@ from app.repositories.ats_score_report_repository import ATSScoreReportRepositor
 from app.repositories.resume_repository import ResumeRepository
 from app.services.statistics_service import StatisticsService
 
-# A single static product announcement (Analytics arrives in Stage 14).
+# A single static product announcement .
 _ANNOUNCEMENT = {
     "id": "announcement-analytics",
     "type": "info",

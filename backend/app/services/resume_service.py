@@ -160,7 +160,7 @@ class ResumeService:
         """List a user's resumes.
 
         ``sort`` falls back to the user's saved display-order preference
-        (Stage 15), then to the repository's newest-first default. The row is
+       , then to the repository's newest-first default. The row is
         read directly rather than through PreferenceService: that service
         constructs a ResumeService of its own, and this is a hot path.
         """

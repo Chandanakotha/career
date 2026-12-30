@@ -1,4 +1,4 @@
-"""Analytics filters (Stage 14).
+"""Analytics filters.
 
 A single, validated description of the filters the analytics dashboard supports.
 The same :class:`AnalyticsFilters` instance is threaded through every section so
@@ -19,7 +19,7 @@ from typing import Optional
 from app.services.resume_service import ResumeServiceError
 from app.utils.application_status import statuses_for_group, VALID_STATUSES
 
-# Email statuses mirror the contact taxonomy (Stage 11).
+# Email statuses mirror the contact taxonomy.
 _EMAIL_STATUSES = {"Not Mailed", "Mailed", "Failed", "Invalid Email"}
 
 

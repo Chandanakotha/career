@@ -1,4 +1,4 @@
-"""Add ats_score_reports history table + resume_fingerprint on ats_reports (Stage 7)
+"""Add ats_score_reports history table + resume_fingerprint on ats_reports
 
 Revision ID: e9f0a1b2c3d4
 Revises: d8e9f0a1b2c3
@@ -20,7 +20,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-    # Reuse signal for the Stage 6 analysis cache: the resume file's storage key.
+    # Reuse signal for the ATS analysis analysis cache: the resume file's storage key.
     op.add_column(
         'ats_reports',
         sa.Column('resume_fingerprint', sa.String(), nullable=True),

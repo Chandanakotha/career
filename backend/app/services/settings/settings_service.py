@@ -1,7 +1,7 @@
-"""Settings Service (Stage 15) — aggregation & orchestration.
+"""Settings Service — aggregation & orchestration.
 
-The single entry point behind ``GET /api/settings``. Like the Stage 13 dashboard
-and the Stage 14 analytics service, it owns no rules of its own: it composes what
+The single entry point behind ``GET /api/settings``. Like the dashboard dashboard
+and the analytics analytics service, it owns no rules of its own: it composes what
 the focused services expose so the settings page loads in one call instead of
 seven.
 

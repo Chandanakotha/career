@@ -1,4 +1,4 @@
-"""Data-access layer for scored ATS reports (Stage 7 history).
+"""Data-access layer for scored ATS reports (history).
 
 Append-only: :meth:`create` always inserts a new row so previous reports are
 preserved. Every query is scoped by ``user_id`` for ownership safety.

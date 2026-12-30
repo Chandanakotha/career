@@ -1,9 +1,9 @@
-"""Resume Parser Utility (Stage 6).
+"""Resume Parser Utility.
 
 Pure, framework-agnostic extraction of structure and formatting signals from a
 resume file. This layer knows *how* to read PDF and DOCX bytes; it does not know
 anything about ATS rules — that lives in ``ats_validation_service``. Keeping the
-two apart means the same parsed representation can feed scoring in Stage 7 without
+two apart means the same parsed representation can feed scoring in ATS scoring without
 touching this file.
 
 The public entry point is :func:`parse_resume`, which returns a

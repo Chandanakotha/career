@@ -1,6 +1,6 @@
-"""Notification preferences (Stage 15).
+"""Notification preferences.
 
-Stores which notifications the user wants. Distinct from the Stage 13
+Stores which notifications the user wants. Distinct from the dashboard
 ``app.services.notification_service``, which *derives* dashboard notifications
 from the user's data — that one decides what there is to say, this one decides
 whether the user wants to hear it.
@@ -9,7 +9,7 @@ Each preference maps to a real notification channel; a toggle is only offered
 here if something actually reads it, so the switches are never decorative:
 
   * ``email_verification``    -> the OTP mails sent on signup / email change
-  * ``ats_complete``          -> the Stage 13 dashboard's ATS notifications
+  * ``ats_complete``          -> the dashboard dashboard's ATS notifications
   * ``jd_match``              -> JD match notifications
   * ``campaign``              -> cold-email campaign notifications
   * ``application_reminders`` -> stale-application reminders

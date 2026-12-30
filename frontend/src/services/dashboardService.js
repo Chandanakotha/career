@@ -1,4 +1,4 @@
-// Dashboard API layer (Stage 13). Components call this service — never fetch()
+// Dashboard API layer. Components call this service — never fetch()
 // directly. The dashboard is read-only aggregation over the other modules.
 import { DASHBOARD_ENDPOINTS } from "@/constants/api"
 

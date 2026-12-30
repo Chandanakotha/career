@@ -1,4 +1,4 @@
-"""Add JD matching fields (Stage 8): JD source/file_name/requirements + match breakdown/timestamps
+"""Add JD matching fields: JD source/file_name/requirements + match breakdown/timestamps
 
 Revision ID: f0a1b2c3d4e5
 Revises: e9f0a1b2c3d4

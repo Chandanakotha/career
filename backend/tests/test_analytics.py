@@ -1,4 +1,4 @@
-"""Stage 14 verification — Analytics.
+"""Tests: Analytics.
 
 Drives the /api/analytics endpoints over a temporary SQLite DB against seeded
 data from every module (resume, ATS score history, JD + match, applications,
@@ -10,7 +10,7 @@ Seed data is anchored to *relative* dates (N days before today) so the suite
 does not rot as the calendar moves; anything that would be date-sensitive is
 asserted structurally (totals across buckets) rather than by bucket label.
 
-    ./venv/bin/python tests/test_analytics_stage14.py
+    ./venv/bin/python tests/test_analytics.py
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-_tmp = tempfile.mkdtemp(prefix="analytics_stage14_")
+_tmp = tempfile.mkdtemp(prefix="analytics_")
 os.environ["UPLOAD_DIR"] = _tmp
 
 import app.database.session as session_mod  # noqa: E402

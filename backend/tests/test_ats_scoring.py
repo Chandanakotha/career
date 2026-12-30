@@ -1,9 +1,9 @@
-"""Stage 7 verification — ATS scoring, report generation, history & PDF export.
+"""Tests: ATS scoring, report generation, history & PDF export.
 
 Covers the pure scoring service (unit) and the full HTTP scoring API over a
 temporary SQLite DB (integration). Run with the project venv:
 
-    ./venv/bin/python tests/test_ats_stage7.py
+    ./venv/bin/python tests/test_ats_scoring.py
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-_tmp = tempfile.mkdtemp(prefix="ats_stage7_")
+_tmp = tempfile.mkdtemp(prefix="ats_")
 os.environ["UPLOAD_DIR"] = _tmp
 
 import app.database.session as session_mod  # noqa: E402

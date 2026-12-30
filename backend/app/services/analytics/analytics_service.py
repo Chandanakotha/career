@@ -1,4 +1,4 @@
-"""Analytics Service (Stage 14) — aggregation & orchestration.
+"""Analytics Service — aggregation & orchestration.
 
 The single entry point behind the ``/api/analytics`` endpoints. Like the Stage-13
 dashboard, it owns no feature logic: it composes the analytics sections that the

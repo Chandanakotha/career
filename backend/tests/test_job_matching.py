@@ -1,11 +1,11 @@
-"""Stage 8 verification — multiple JD matching.
+"""Tests: multiple JD matching.
 
 Unit-tests the skills/JD parsing, matching engine and score calculator, then
 drives the full HTTP API over a temporary SQLite DB (upload paste + TXT/PDF/DOCX,
 match, list with search/sort/filter/pagination, summary, get, delete, security,
 error handling). Run with the project venv:
 
-    ./venv/bin/python tests/test_jd_stage8.py
+    ./venv/bin/python tests/test_job_matching.py
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-_tmp = tempfile.mkdtemp(prefix="jd_stage8_")
+_tmp = tempfile.mkdtemp(prefix="jd_")
 os.environ["UPLOAD_DIR"] = _tmp
 
 import app.database.session as session_mod  # noqa: E402

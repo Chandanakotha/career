@@ -1,7 +1,7 @@
-"""Pydantic schemas for the ATS Compatibility module (Stage 6).
+"""Pydantic schemas for the ATS Compatibility module.
 
 The report is intentionally returned as a fully structured, self-describing JSON
-document. No score fields exist anywhere in this schema — scoring is Stage 7.
+document. No score fields exist anywhere in this schema — scoring is separate.
 """
 
 from __future__ import annotations
@@ -78,7 +78,7 @@ def report_from_dict(data: dict[str, Any]) -> ATSReportResponse:
 
 
 # ---------------------------------------------------------------------------
-# Stage 7 — scoring & scored report
+# scoring & scored report
 # ---------------------------------------------------------------------------
 
 
@@ -117,7 +117,7 @@ class ATSRecommendation(BaseModel):
 
 
 class ATSScoreReportResponse(BaseModel):
-    """A full scored ATS report (Stage 7). Superset of the compatibility report."""
+    """A full scored ATS report. Superset of the compatibility report."""
 
     report_id: Optional[int] = None
     resume_id: int
@@ -140,7 +140,7 @@ class ATSScoreReportResponse(BaseModel):
     failures: list[ATSCheck] = []
     recommendations: list[ATSRecommendation] = []
 
-    # Underlying Stage 6 data (kept for the detailed view / reuse).
+    # Underlying ATS analysis data (kept for the detailed view / reuse).
     extracted: ATSExtracted = ATSExtracted()
     group_order: list[str] = []
     checks: list[ATSCheck] = []

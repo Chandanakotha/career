@@ -1,4 +1,4 @@
-"""JD Parser Service (Stage 8).
+"""JD Parser Service.
 
 Turns raw job-description input (pasted text or an uploaded TXT / PDF / DOCX file)
 into a normalised record: cleaned text, a best-effort company + title, and a

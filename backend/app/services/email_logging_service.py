@@ -1,4 +1,4 @@
-"""Logging Service (Stage 12).
+"""Logging Service.
 
 Records every send attempt as an :class:`EmailLog` and exposes campaign history +
 logs for the UI. Keeps persistence of logs/history separate from campaign logic.

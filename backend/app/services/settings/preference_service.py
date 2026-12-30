@@ -1,9 +1,9 @@
-"""Preference Service (Stage 15).
+"""Preference Service.
 
 The user's defaults for the other modules. Its main job is *routing writes to the
 module that owns them* rather than keeping a second copy:
 
-  * daily limit / send time / timezone -> :class:`SchedulerService` (Stage 12),
+  * daily limit / send time / timezone -> :class:`SchedulerService`,
     which already validates them and is what the scheduler reads.
   * email signature                    -> :class:`EmailTemplateService`, which
     renders it into every outgoing email.
@@ -30,9 +30,9 @@ from app.services.resume_service import ResumeService, ResumeServiceError
 from app.services.scheduler_service import SchedulerService
 from app.utils.application_status import STATUS_GROUPS, VALID_STATUSES
 
-# Ordering options for the resume list (Stage 4 honours these).
+# Ordering options for the resume list (resume list honours these).
 RESUME_SORT_ORDERS = ("newest", "oldest", "name_az", "name_za")
-# Ordering options the application tracker already supports (Stage 10).
+# Ordering options the application tracker already supports.
 APPLICATION_SORTS = (
     "newest", "oldest", "company_az", "company_za", "title_az", "score_desc", "score_asc",
 )
@@ -123,7 +123,7 @@ class PreferenceService:
 
         # ----- Resume -----
         if active_resume_id is not None:
-            # Reuses Stage 4's rule: activating one deactivates the rest.
+            # Reuses resume list's rule: activating one deactivates the rest.
             self.resumes.set_active(user_id, active_resume_id)
         if auto_run_ats is not None:
             row.auto_run_ats = bool(auto_run_ats)

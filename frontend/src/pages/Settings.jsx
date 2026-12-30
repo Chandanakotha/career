@@ -1,4 +1,4 @@
-// Stage 15 — Settings & User Preferences.
+// Settings & User Preferences.
 // Loads the whole settings payload in one call and hands each slice to a
 // section. Sections save themselves (a page-wide "Save" would let a stale
 // section overwrite a fresh one) and report back, so page state stays in step

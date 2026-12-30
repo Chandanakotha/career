@@ -1,4 +1,4 @@
-// Application Tracker API layer (Stage 10). Components call this service.
+// Application Tracker API layer. Components call this service.
 import { APPLICATION_ENDPOINTS } from "@/constants/api"
 
 function authHeaders() {

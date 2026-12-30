@@ -1,4 +1,4 @@
-"""Pydantic schemas for Settings (Stage 15).
+"""Pydantic schemas for Settings.
 
 Every update schema has all-optional fields: the API only touches what is
 actually sent, so a section can be saved without echoing back the settings it
@@ -89,7 +89,7 @@ class PreferencesUpdate(BaseModel):
     default_application_status: Optional[str] = None
     default_application_sort: Optional[str] = None
     default_application_filter: Optional[str] = None
-    # Email campaign (delegated to the Stage 12 modules that own these)
+    # Email campaign (delegated to the email campaign modules that own these)
     daily_limit: Optional[int] = None
     send_time: Optional[str] = None
     timezone: Optional[str] = None

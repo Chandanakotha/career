@@ -1,4 +1,4 @@
-"""Contact Service (Stage 11) — orchestration.
+"""Contact Service — orchestration.
 
 Single-contact CRUD, server-side list (search + filter + sort + pagination),
 bulk actions and export. Delegates validation, duplicate detection and export to

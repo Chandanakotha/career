@@ -1,4 +1,4 @@
-"""Contact status taxonomy (Stage 11)."""
+"""Contact status taxonomy."""
 
 from __future__ import annotations
 

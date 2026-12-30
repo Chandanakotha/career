@@ -1,10 +1,10 @@
-"""Stage 6 verification — resume parsing & ATS compatibility checks.
+"""Tests: resume parsing & ATS compatibility checks.
 
 Runnable without a database or the HTTP stack: it builds real PDF/DOCX fixtures
 in memory, runs the parser + validation services directly, and asserts the
 resulting compatibility report. Run with the project venv:
 
-    ./venv/bin/python tests/test_ats_stage6.py
+    ./venv/bin/python tests/test_ats_parsing.py
 """
 
 from __future__ import annotations

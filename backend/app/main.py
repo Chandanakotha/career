@@ -59,7 +59,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Career API",
-    description="Backend API for the Career SaaS platform.",
+    description="Backend API for the Career platform.",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -100,31 +100,31 @@ app.include_router(auth_router, prefix="/api/auth", tags=["auth"])
 # Register the resume management router
 app.include_router(resume_router, prefix="/api/resume", tags=["resume"])
 
-# Register the ATS compatibility router (Stage 6)
+# Register the ATS compatibility router
 app.include_router(ats_router, prefix="/api/ats", tags=["ats"])
 
-# Register the JD matching router (Stage 8)
+# Register the JD matching router
 app.include_router(jobs_router, prefix="/api/jobs", tags=["jobs"])
 
-# Register the application tracker router (Stage 10)
+# Register the application tracker router
 app.include_router(applications_router, prefix="/api/applications", tags=["applications"])
 
-# Register the contact management router (Stage 11)
+# Register the contact management router
 app.include_router(contacts_router, prefix="/api/contacts", tags=["contacts"])
 
-# Register the cold email campaign router (Stage 12)
+# Register the cold email campaign router
 app.include_router(email_router, prefix="/api/email", tags=["email"])
 
 # Register the Gmail connection router (send cold email from the user's Gmail)
 app.include_router(gmail_router, prefix="/api/gmail", tags=["gmail"])
 
-# Register the dashboard aggregation router (Stage 13)
+# Register the dashboard aggregation router
 app.include_router(dashboard_router, prefix="/api/dashboard", tags=["dashboard"])
 
-# Register the analytics router (Stage 14)
+# Register the analytics router
 app.include_router(analytics_router, prefix="/api/analytics", tags=["analytics"])
 
-# Register the settings & user preferences router (Stage 15)
+# Register the settings & user preferences router
 app.include_router(settings_router, prefix="/api/settings", tags=["settings"])
 
 

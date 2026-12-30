@@ -1,4 +1,4 @@
-"""Statistics Service (Stage 13 — Dashboard).
+"""Statistics Service (Dashboard).
 
 Produces the dashboard's numeric overview (the "Statistics Cards") by aggregating
 data that already lives in the feature modules. It performs no business logic of

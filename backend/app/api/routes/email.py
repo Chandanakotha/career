@@ -1,4 +1,4 @@
-"""Cold Email Campaign API routes (Stage 12).
+"""Cold Email Campaign API routes.
 
     GET  /email/template   PUT /email/template   GET /email/template/preview
     GET  /email/status

@@ -1,4 +1,4 @@
-"""Score Calculator (Stage 8).
+"""Score Calculator.
 
 Converts the Matching Engine's per-factor evidence into a single 0-100 match
 score, a recommendation band, and an evidence-based, human-readable reason.

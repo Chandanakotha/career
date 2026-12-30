@@ -1,4 +1,4 @@
-// Contact Management API layer (Stage 11). Components call this service.
+// Contact Management API layer. Components call this service.
 import { CONTACT_ENDPOINTS } from "@/constants/api"
 
 function authHeaders() {

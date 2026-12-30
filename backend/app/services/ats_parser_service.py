@@ -1,4 +1,4 @@
-"""ATS Parser Service (Stage 6).
+"""ATS Parser Service.
 
 Thin orchestration layer between stored resume files and the pure
 :mod:`app.utils.resume_parser` utility. Its only jobs are:
@@ -53,7 +53,7 @@ class ATSParserService:
         return resume, parsed
 
     def parse_active(self, user_id: int) -> tuple[Resume, ParsedResume]:
-        """Parse the user's currently active resume (Stage 5 concept)."""
+        """Parse the user's currently active resume ."""
         active = self.resumes.repo.get_active(user_id)
         if active is None:
             raise ResumeServiceError(

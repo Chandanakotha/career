@@ -1,4 +1,4 @@
-"""Pydantic schemas for the JD Matching module (Stage 8)."""
+"""Pydantic schemas for the JD Matching module."""
 
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ class MessageResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Stage 9 — single-JD analysis + apply
+# single-JD analysis + apply
 # ---------------------------------------------------------------------------
 
 

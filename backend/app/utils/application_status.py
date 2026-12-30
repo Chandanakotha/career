@@ -1,4 +1,4 @@
-"""Application status taxonomy (Stage 10).
+"""Application status taxonomy.
 
 Single source of truth for the allowed statuses, the coarse filter/summary groups
 they roll up into, and which statuses count as a recruiter "response".

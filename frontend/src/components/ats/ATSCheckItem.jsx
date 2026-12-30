@@ -1,6 +1,6 @@
 // A single ATS compatibility check. Passing / info checks render as a compact
 // row; warning and failed checks expand to show the Issue / Reason / Fix
-// recommendation required by Stage 6.
+// recommendation.
 import { statusMeta } from "./atsStatus"
 import { cn } from "@/lib/utils"
 

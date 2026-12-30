@@ -1,4 +1,4 @@
-// The statistics grid — every figure from the Stage 13 spec, driven by the
+// The statistics grid — every figure, driven by the
 // aggregated /api/dashboard stats block.
 import {
   FileText, CheckCircle2, ShieldCheck, Gauge, Briefcase, Target,

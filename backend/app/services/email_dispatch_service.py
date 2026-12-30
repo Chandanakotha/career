@@ -1,4 +1,4 @@
-"""Email Service (Stage 12) — provider-facing single-email dispatch.
+"""Email Service — provider-facing single-email dispatch.
 
 A thin, reusable wrapper over the pluggable email provider. It validates the
 recipient and delegates the actual send; it never raises (a failed send returns a

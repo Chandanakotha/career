@@ -31,7 +31,7 @@ def _is_revoked(user: User, payload: dict) -> bool:
     comparison either leaks a ~1s window where revocation doesn't apply, or
     invalidates the replacement token a flow just issued.
 
-    Tokens carrying neither claim were issued before Stage 15 added them, and are
+    Tokens carrying neither claim are older than session revocation, and are
     honoured until they expire rather than logging everybody out on deploy. Those
     that carry only ``iat`` fall back to seconds, erring on the side of keeping a
     same-second session alive rather than signing the wrong person out.
@@ -89,5 +89,5 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Inactive user account"
         )
-        
+
     return user

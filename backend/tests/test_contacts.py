@@ -1,10 +1,10 @@
-"""Stage 11 verification — Contact Management.
+"""Tests: Contact Management.
 
 Full API over a temporary SQLite DB: single create, CSV + XLSX import, duplicate
 strategies (skip/replace/update), validation, search/filter/sort, bulk actions,
 export (CSV + XLSX), edit, delete, pagination, security.
 
-    ./venv/bin/python tests/test_contacts_stage11.py
+    ./venv/bin/python tests/test_contacts.py
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
-_tmp = tempfile.mkdtemp(prefix="contacts_stage11_")
+_tmp = tempfile.mkdtemp(prefix="contacts_")
 os.environ["UPLOAD_DIR"] = _tmp
 
 import app.database.session as session_mod  # noqa: E402

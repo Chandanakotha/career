@@ -1,4 +1,4 @@
-// Cold Email Campaign API layer (Stage 12). Components call this service.
+// Cold Email Campaign API layer. Components call this service.
 import { EMAIL_ENDPOINTS } from "@/constants/api"
 
 function authHeaders() {

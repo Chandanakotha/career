@@ -13,7 +13,7 @@ export const RESUME_ENDPOINTS = {
   preview: (id) => `${API_BASE}/resume/preview/${id}`,
 }
 
-// ATS Compatibility (Stage 6 analysis) + ATS Scoring & report (Stage 7).
+// ATS compatibility, scoring and reports.
 export const ATS_ENDPOINTS = {
   analyze: `${API_BASE}/ats/analyze`,
   score: `${API_BASE}/ats/score`,
@@ -24,7 +24,7 @@ export const ATS_ENDPOINTS = {
   historyReportPdf: (reportId) => `${API_BASE}/ats/history/report/${reportId}/pdf`,
 }
 
-// JD Matching (Stage 8) — compare the active resume against multiple JDs.
+// JD Matching — compare the active resume against multiple JDs.
 export const JOB_ENDPOINTS = {
   base: `${API_BASE}/jobs`,
   upload: `${API_BASE}/jobs/upload`,
@@ -32,7 +32,7 @@ export const JOB_ENDPOINTS = {
   byId: (id) => `${API_BASE}/jobs/${id}`,
 }
 
-// Application Tracker (Stage 10).
+// Application Tracker.
 export const APPLICATION_ENDPOINTS = {
   base: `${API_BASE}/applications`,
   byId: (id) => `${API_BASE}/applications/${id}`,
@@ -54,7 +54,7 @@ export const APPLICATION_FILTER_GROUPS = [
   "Selected", "Rejected", "Withdrawn", "On Hold",
 ]
 
-// Contact Management (Stage 11).
+// Contact Management.
 export const CONTACT_ENDPOINTS = {
   base: `${API_BASE}/contacts`,
   byId: (id) => `${API_BASE}/contacts/${id}`,
@@ -67,7 +67,7 @@ export const CONTACT_STATUSES = ["Not Mailed", "Mailed", "Failed", "Invalid Emai
 export const CONTACT_FILTER_STATUSES = ["All", "Not Mailed", "Mailed", "Failed", "Invalid Email"]
 export const CONTACT_IMPORT_ACCEPT = ".csv,.xlsx"
 
-// Cold Email Campaign (Stage 12).
+// Cold Email Campaign.
 export const EMAIL_ENDPOINTS = {
   template: `${API_BASE}/email/template`,
   preview: `${API_BASE}/email/template/preview`,
@@ -100,7 +100,7 @@ export const BULK_SEND_OPTIONS = [
   { label: "All selected", value: null },
 ]
 
-// Dashboard aggregation (Stage 13).
+// Dashboard aggregation.
 export const DASHBOARD_ENDPOINTS = {
   overview: `${API_BASE}/dashboard`,
   stats: `${API_BASE}/dashboard/stats`,
@@ -109,7 +109,7 @@ export const DASHBOARD_ENDPOINTS = {
   search: `${API_BASE}/dashboard/search`,
 }
 
-// Analytics (Stage 14) — read-only insights over the other modules' data.
+// Analytics — read-only insights over the other modules' data.
 export const ANALYTICS_ENDPOINTS = {
   overview: `${API_BASE}/analytics`,
   ats: `${API_BASE}/analytics/ats`,
@@ -141,7 +141,7 @@ export const ANALYTICS_SCORE_FLOORS = [
   { value: "90", label: "90 and above" },
 ]
 
-// Settings & user preferences (Stage 15).
+// Settings & user preferences.
 export const SETTINGS_ENDPOINTS = {
   base: `${API_BASE}/settings`,
   profile: `${API_BASE}/settings/profile`,

@@ -1,4 +1,4 @@
-"""Trend Service (Stage 14).
+"""Trend Service.
 
 Turns the user's timestamped rows (ATS scores, applications, cold-email sends)
 into time-bucketed series the frontend can plot, switchable between daily /

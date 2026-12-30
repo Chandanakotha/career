@@ -100,7 +100,7 @@ async def upload_resume(
     """Upload a new resume (PDF or DOCX, max 10 MB).
 
     Scores the resume straight away when the user has turned on "auto-run ATS
-    after upload" (Stage 15). Orchestrated here rather than inside ResumeService,
+    after upload". Orchestrated here rather than inside ResumeService,
     which must not depend on the ATS module — ATSReportService already depends on
     it, and the import would be circular.
     """

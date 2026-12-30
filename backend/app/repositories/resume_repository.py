@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.models.resume import Resume
 
-# Display orders offered by the Stage 15 "default resume display order" setting.
+# Display orders offered by the settings "default resume display order" setting.
 # Ties break on id so the order is stable between calls.
 _SORTS = {
     "newest": lambda: (Resume.created_at.desc(), Resume.id.desc()),
@@ -44,7 +44,7 @@ class ResumeRepository:
         """Return a user's resumes, optionally filtered by a search term.
 
         Search matches resume name or file type case-insensitively. ``sort``
-        accepts the user's display-order preference (Stage 15) and falls back to
+        accepts the user's display-order preference and falls back to
         newest-first, which is what every caller relied on before it existed.
         """
         query = self.db.query(Resume).filter(Resume.user_id == user_id)

@@ -1,6 +1,6 @@
-"""JD Analysis Service (Stage 9) — orchestration.
+"""JD Analysis Service — orchestration.
 
-Assembles the detailed, single-JD analysis by **reusing the Stage 8 match**: it
+Assembles the detailed, single-JD analysis by **reusing the job matching match**: it
 reads the stored match evidence (score, matched/missing skills, keyword factor,
 breakdown) and layers the narrative sections on top via the Recommendation,
 Keyword-Comparison and Preparation services. The resume is only re-parsed when no

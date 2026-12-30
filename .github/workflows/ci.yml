@@ -1,7 +1,6 @@
 name: CI
 
-# Resolves Stage 17 blocker #2: nothing previously ran the tests, the linter, or
-# the migrations on push. The migrations job matters most — the test suites build
+# Runs the tests, the linter and the migrations on every push. The migrations job matters most — the test suites build
 # their schema with create_all against SQLite and never exercise Alembic, so a
 # broken migration used to reach production with nothing in its way.
 
@@ -35,8 +34,8 @@ jobs:
       - name: Byte-compile the app
         run: python -m compileall -q app
       - name: Run all test suites
-        # tests/run_all.py runs the pytest suite plus every standalone Stage 1-15
-        # script (each in its own process, as they must be). Exits non-zero on any
+        # tests/run_all.py runs the pytest suite plus every standalone test
+        # program (each in its own process, as they must be). Exits non-zero on any
         # failure. Uses in-memory SQLite; no database service needed here.
         env:
           ENVIRONMENT: development

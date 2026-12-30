@@ -1,13 +1,13 @@
-"""ATS Report Service (Stage 7) — orchestration + history.
+"""ATS Report Service — orchestration + history.
 
 Assembles the final scored ATS report and manages report history:
 
-    generate()      -> reuse Stage 6 analysis, score it, persist a history row
+    generate()      -> reuse ATS analysis analysis, score it, persist a history row
     get_latest()    -> the most recent scored report for a resume
     list_history()  -> summaries of all past reports for a resume
     get_by_id()     -> one historical report
 
-It keeps scoring (``ATSScoreService``) and parsing (``ATSService`` / Stage 6)
+It keeps scoring (``ATSScoreService``) and parsing (``ATSService`` / ATS analysis)
 strictly separate, and reuses cached parsed data so a resume is never re-parsed
 unnecessarily. Reports are immutable: each run appends a new row, and a report is
 only reused (not recreated) when the resume file is unchanged since the last one.
@@ -76,7 +76,7 @@ class ATSReportService:
             if latest is not None and latest.resume_fingerprint == fingerprint:
                 return self._hydrate(latest)
 
-        # Reuse Stage 6 parsed analysis (parses only if missing/stale).
+        # Reuse ATS analysis parsed analysis (parses only if missing/stale).
         try:
             _, compatibility = self.analysis.get_analysis(user_id, rid, force=force)
             scoring = self.scorer.score(compatibility)

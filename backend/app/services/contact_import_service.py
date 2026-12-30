@@ -1,4 +1,4 @@
-"""Import Service (Stage 11).
+"""Import Service.
 
 Parses a CSV or XLSX file, validates each row, detects duplicates (by email) and
 applies the chosen duplicate strategy (skip / replace / update). Returns a

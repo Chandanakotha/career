@@ -1,4 +1,4 @@
-"""Filter Service (Stage 10).
+"""Filter Service.
 
 Turns filter inputs (status group, company, job title, date range) into a list of
 SQLAlchemy conditions. Filters combine (AND) and are applied in the database.
