@@ -30,7 +30,6 @@ export const Navbar = () => {
       "/dashboard": "Dashboard",
       "/resume": "Resume Analyzer",
       "/ats-checker": "ATS Checker",
-      "/resume-builder": "Resume Builder",
       "/jd-matching": "JD Matching",
       "/applications": "Applications Tracker",
       "/cold-emails": "Cold Emails",

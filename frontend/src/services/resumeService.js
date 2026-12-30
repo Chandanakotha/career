@@ -5,6 +5,7 @@ import {
   MAX_FILE_SIZE,
   ALLOWED_EXTENSIONS,
 } from "@/constants/api"
+import { isDemo, READ_ONLY } from "@/demo/demo"
 
 function authHeaders() {
   const token = localStorage.getItem("token")
@@ -37,6 +38,7 @@ async function ensureOkBlob(response, fallback) {
 
 // Upload/replace use XHR so we can report real upload progress (fetch cannot).
 function xhrSend(method, url, formData, onProgress) {
+  if (isDemo()) return Promise.reject(new Error(READ_ONLY))
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open(method, url)

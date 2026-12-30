@@ -85,7 +85,7 @@ export const Signup = () => {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Create Account</CardTitle>
-          <CardDescription>Start your AI-powered career journey today</CardDescription>
+          <CardDescription>Start your career journey today</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>

@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/common/Navbar"
 import { Sidebar } from "@/components/common/Sidebar"
 import { useLayout } from "@/components/common/ThemeWrapper"
+import { DemoBanner } from "@/demo/DemoBanner"
 import { cn } from "@/lib/utils"
 
 export const DashboardLayout = ({ children }) => {
@@ -19,6 +20,7 @@ export const DashboardLayout = ({ children }) => {
         )}
       >
         <div className="max-w-6xl mx-auto w-full animate-fade-in">
+          <DemoBanner />
           {children}
         </div>
       </main>

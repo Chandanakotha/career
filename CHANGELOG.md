@@ -5,8 +5,15 @@ All notable changes to Career SaaS are recorded here. This project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- **Demo mode** at `/demo`, with a button on the login page. It needs no account and
+  no server: answers recorded from the real backend are served by the browser.
+- A clear message on the login page when the server cannot be reached.
+
 ### Removed
 
+- The Resume Builder page, which was only a placeholder.
 - **All email / Resend dependency.** This app now sends no email and needs no mail
   service. Signup email verification is gone — accounts are active immediately and
   signup returns a session token. Removed endpoints: `POST /api/auth/verify-email`,

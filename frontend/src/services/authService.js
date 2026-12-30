@@ -1,5 +1,11 @@
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
+// The browser's own message for a server that cannot be reached is "Failed to fetch".
+const request = (url, options) =>
+  fetch(url, options).catch(() => {
+    throw new Error("The server is not answering right now. You can still try the demo from the login page.");
+  });
+
 const handleResponse = async (response) => {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -12,7 +18,7 @@ const handleResponse = async (response) => {
 export const authService = {
   // Signs up a new user
   async signup(fullName, email, password) {
-    const response = await fetch(`${API_URL}/api/auth/signup`, {
+    const response = await request(`${API_URL}/api/auth/signup`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ full_name: fullName, email, password }),
@@ -22,7 +28,7 @@ export const authService = {
 
   // Logs in an existing user and returns token
   async login(email, password) {
-    const response = await fetch(`${API_URL}/api/auth/login`, {
+    const response = await request(`${API_URL}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
@@ -32,7 +38,7 @@ export const authService = {
 
   // Verifies a recovery code and returns a short-lived reset token (no email sent)
   async verifyRecoveryCode(email, recoveryCode) {
-    const response = await fetch(`${API_URL}/api/auth/recovery/verify`, {
+    const response = await request(`${API_URL}/api/auth/recovery/verify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, recovery_code: recoveryCode }),
@@ -43,7 +49,7 @@ export const authService = {
   // Sets a new password using the reset token from verifyRecoveryCode.
   // Returns a freshly rotated recovery_code the user must save.
   async resetPasswordWithRecovery(resetToken, newPassword) {
-    const response = await fetch(`${API_URL}/api/auth/recovery/reset`, {
+    const response = await request(`${API_URL}/api/auth/recovery/reset`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reset_token: resetToken, new_password: newPassword }),
@@ -53,7 +59,7 @@ export const authService = {
 
   // Regenerates the recovery code for the logged-in user (shown once)
   async regenerateRecoveryCode(token) {
-    const response = await fetch(`${API_URL}/api/auth/recovery/regenerate`, {
+    const response = await request(`${API_URL}/api/auth/recovery/regenerate`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -62,7 +68,7 @@ export const authService = {
 
   // Retrieves user details for the active session token
   async getCurrentUser(token) {
-    const response = await fetch(`${API_URL}/api/auth/me`, {
+    const response = await request(`${API_URL}/api/auth/me`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,

@@ -9,6 +9,7 @@ import Loader from "./components/common/Loader";
 
 // Lazy-loaded pages for code-splitting
 const Login = lazy(() => import("./pages/Login"));
+const Demo = lazy(() => import("./pages/Demo"));
 const Signup = lazy(() => import("./pages/Signup"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
@@ -18,7 +19,6 @@ const ResumeUpload = lazy(() => import("./pages/ResumeUpload"));
 const ResumeDetails = lazy(() => import("./pages/ResumeDetails"));
 const ResumePreview = lazy(() => import("./pages/ResumePreview"));
 const ATSChecker = lazy(() => import("./pages/ATSChecker"));
-const ResumeBuilder = lazy(() => import("./pages/ResumeBuilder"));
 const JDMatching = lazy(() => import("./pages/JDMatching"));
 const JDUpload = lazy(() => import("./pages/JDUpload"));
 const JDAnalysis = lazy(() => import("./pages/JDAnalysis"));
@@ -41,6 +41,7 @@ function App() {
               {/* Public routes */}
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
+              <Route path="/demo" element={<Demo />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
 
@@ -101,16 +102,6 @@ function App() {
                   <ProtectedRoute>
                     <DashboardLayout>
                       <ATSChecker />
-                    </DashboardLayout>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/resume-builder"
-                element={
-                  <ProtectedRoute>
-                    <DashboardLayout>
-                      <ResumeBuilder />
                     </DashboardLayout>
                   </ProtectedRoute>
                 }

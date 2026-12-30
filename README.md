@@ -1,15 +1,23 @@
 # Career
 
-An AI-assisted job-search platform: store resumes, score them for ATS
-compatibility, match them against job descriptions, track applications, manage
-contacts, and run cold-email campaigns — with a dashboard and analytics over the
-whole thing.
+A full-stack job-search platform. It checks your resume for ATS systems, compares it with many job descriptions, tracks your applications and sends cold emails from your own Gmail.
 
-**Status:** v1.0.0 — deploy-ready. Stages 1–17 complete. The repository carries
-everything needed to deploy (Supabase storage backend, CI, `render.yaml`,
-`frontend/vercel.json`); the live deploy itself is run by the operator against
-their own Vercel / Render / Supabase / Resend accounts. See
-[docs/deployment/README.md](docs/deployment/README.md).
+**[Open the demo](https://career-alpha-five.vercel.app/demo)**: one click, no account needed. It uses sample data for a made-up person.
+
+![Match analysis for one job](docs/images/match.jpg)
+
+## Highlights
+
+- **Compare one resume with many jobs.** Each job gets a score out of 100, the reasons behind it and the skills that are missing.
+- **Scores you can explain.** Matching uses clear weighted rules, not a black box: skills, keywords, experience and education each have a visible share.
+- **ATS checker** for PDF and DOCX resumes, with suggested fixes and a PDF report.
+- **Application tracker** with status, notes, search and filters.
+- **Cold emails** through the user's own Gmail, with templates, scheduling and daily limits.
+- **Tested.** Backend tests, frontend tests, and database migrations checked against a real PostgreSQL on every push.
+
+| ATS report | Dashboard |
+| --- | --- |
+| ![ATS report](docs/images/ats.jpg) | ![Dashboard](docs/images/dashboard.jpg) |
 
 ---
 
@@ -55,6 +63,7 @@ PDF/DOCX parsing via PyMuPDF and python-docx. Email via Resend.
 - Cold email campaigns — **sent from the user's own Gmail** (Google OAuth + Gmail
   API), templates, scheduling, daily limits, bulk-send count, retries, logs
 - Dashboard and analytics, with data export
+- Read-only demo at `/demo`, answered from recorded backend responses (`frontend/src/demo`)
 - Settings — profile, photo, preferences, notifications, data export, account
   deletion
 
@@ -131,7 +140,7 @@ override with `VITE_API_URL`. That origin must also appear in the backend's
 ## Tests
 
 ```bash
-# Backend — both suites
+# Backend: all suites (on Windows, set PYTHONUTF8=1 first)
 cd backend && ./venv/bin/python tests/run_all.py
 
 # Backend — pytest suite only
@@ -196,5 +205,8 @@ docs/
 
 ## License
 
-Released under the [MIT License](LICENSE). Update the copyright holder in
-`LICENSE` to the real owner before publishing.
+Released under the [MIT License](LICENSE).
+
+## Author
+
+**Chandana Kotha** | [Portfolio](https://chandanakotha.vercel.app)

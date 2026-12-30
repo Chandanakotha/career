@@ -141,6 +141,13 @@ export const Login = () => {
             </Button>
           </form>
 
+          <Link
+            to="/demo"
+            className="mt-3 flex h-10 w-full items-center justify-center rounded-lg border border-border text-sm font-semibold text-foreground hover:bg-primary/10"
+          >
+            Try the demo, no account needed
+          </Link>
+
           <p className="text-center text-xs text-muted-foreground/80 mt-5 select-none">
             Don&apos;t have an account?{" "}
             <Link to="/signup" className="text-primary hover:underline font-semibold">

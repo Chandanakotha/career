@@ -6,7 +6,6 @@ export const ROUTES = {
   resumeDetails: (id = ":id") => `/resume/${id}`,
   resumePreview: (id = ":id") => `/resume/${id}/preview`,
   atsChecker: "/ats-checker",
-  resumeBuilder: "/resume-builder",
   jdMatching: "/jd-matching",
   jdUpload: "/jd-matching/upload",
   applications: "/applications",
