@@ -29,7 +29,7 @@ export const PageHeader = ({ title, description, items = [], children }) => {
         )}
       </div>
       {children && (
-        <div className="flex items-center gap-2 mt-2 md:mt-0">{children}</div>
+        <div className="flex flex-wrap items-center gap-2 mt-2 md:mt-0">{children}</div>
       )}
     </div>
   )
