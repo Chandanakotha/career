@@ -30,7 +30,7 @@ class JobRepository:
         return (
             self.db.query(JobDescription)
             .filter(JobDescription.user_id == user_id)
-            .order_by(JobDescription.created_at.desc())
+            .order_by(JobDescription.created_at.desc(), JobDescription.id.desc())
             .all()
         )
 

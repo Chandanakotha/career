@@ -228,10 +228,11 @@ class JobService:
         if sort == "score_asc":
             # Unmatched (-1) sort last on ascending too.
             return sorted(items, key=lambda it: (it.get("match") is None, score(it)))
+        # The id settles ties between jobs saved at the same moment.
         if sort == "newest":
-            return sorted(items, key=lambda it: it["created_at"] or "", reverse=True)
+            return sorted(items, key=lambda it: (it["created_at"] or "", it["id"]), reverse=True)
         if sort == "oldest":
-            return sorted(items, key=lambda it: it["created_at"] or "")
+            return sorted(items, key=lambda it: (it["created_at"] or "", it["id"]))
         if sort == "company":
             return sorted(items, key=lambda it: it["company_name"].lower())
         if sort == "title":

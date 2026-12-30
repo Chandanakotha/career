@@ -294,7 +294,9 @@ def test_api():
     check(len(p["jobs"]) == 2 and p["total"] == 4, "pagination limits page size")
 
     print("\n[GET /api/jobs/{id} + DELETE]")
-    jd_id = body["jobs"][0]["id"]
+    check([j["company_name"] for j in body["jobs"]] == ["Umbrella", "Initech", "Globex", "Acme"],
+          "newest first, even when saved in the same second")
+    jd_id = next(j["id"] for j in body["jobs"] if j["company_name"] == "Acme")
     one = client.get(f"/api/jobs/{jd_id}")
     check(one.status_code == 200 and "jd_text" in one.json(), "get single JD with full text")
     d = client.delete(f"/api/jobs/{jd_id}")
